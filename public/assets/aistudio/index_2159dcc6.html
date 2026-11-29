@@ -1,0 +1,1931 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NetSim Firewall Lab – Simulateur réseau & pare-feu pédagogique</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  :root{color-scheme:dark}
+  body{font-family:ui-sans-serif,system-ui,"Segoe UI",Roboto,sans-serif;background:#020617;color:#e2e8f0}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em;background:#0b1220;border:1px solid #1e293b;border-radius:4px;padding:0 3px;color:#7dd3fc}
+  .panel{background:#0b1325;border:1px solid #1e293b;border-radius:.75rem;overflow:hidden}
+  .ph{padding:.4rem .75rem;border-bottom:1px solid #1e293b;font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;color:#94a3b8;display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap}
+  .in{background:#060d1b;border:1px solid #27364d;border-radius:.375rem;padding:.2rem .4rem;font-size:.75rem;color:#e2e8f0;width:100%;min-width:0}
+  .in:focus{outline:none;border-color:#38bdf8;box-shadow:0 0 0 1px #38bdf8}
+  .in:disabled{opacity:.45}
+  .btn{font-size:.75rem;padding:.3rem .6rem;border-radius:.5rem;background:#1e293b;border:1px solid #334155;color:#e2e8f0;cursor:pointer;transition:.15s;white-space:nowrap}
+  .btn:hover{background:#334155}
+  .btn.pri{background:#0284c7;border-color:#0ea5e9}.btn.pri:hover{background:#0369a1}
+  .btn.on{background:#0e7490;border-color:#22d3ee}
+  .btn.danger{border-color:#b91c1c;color:#fca5a5}
+  .big{width:100%;padding:.85rem;font-weight:800;font-size:1rem;border-radius:.75rem;background:linear-gradient(135deg,#0ea5e9,#6366f1);color:#fff;box-shadow:0 0 24px rgba(99,102,241,.45);cursor:pointer;transition:.15s}
+  .big:hover{filter:brightness(1.15);transform:translateY(-1px)}
+  .sc{display:block;width:100%;text-align:left;font-size:.75rem;padding:.4rem .6rem;border-radius:.5rem;background:#0f1a2e;border:1px solid #243349;color:#e2e8f0;cursor:pointer;margin-bottom:4px}
+  .sc:hover{border-color:#38bdf8;background:#13243d}
+  .chip{font-size:10px;padding:1px 6px;border-radius:9999px;border:1px solid #334155;background:#0f172a;color:#cbd5e1;cursor:pointer;white-space:nowrap}
+  .chip.ok{border-color:#16a34a;color:#4ade80}.chip.ko{border-color:#b91c1c;color:#f87171}.chip.tab{font-size:12px;padding:3px 10px}
+  .chip.tab.act{background:#0369a1;border-color:#38bdf8;color:#fff}
+  .sw{width:2.6rem;height:1.4rem;border-radius:9999px;background:#334155;position:relative;transition:.2s;flex:none;cursor:pointer;border:0}
+  .sw::after{content:"";position:absolute;top:.15rem;left:.15rem;width:1.1rem;height:1.1rem;border-radius:50%;background:#fff;transition:.2s}
+  .sw.on{background:#10b981}.sw.on::after{left:1.35rem}.sw.ips.on{background:#f97316}.sw.tls.on{background:#a78bfa}
+  .tbl{width:100%;font-size:11px;border-collapse:collapse}
+  .tbl th{padding:2px 4px;text-align:left;color:#94a3b8;font-weight:600;white-space:nowrap}
+  .tbl td{padding:2px 3px;vertical-align:middle}
+  .tbl .in{min-width:3.6rem}
+  .tbl tr.rA{background:rgba(34,197,94,.06)}.tbl tr.rD{background:rgba(239,68,68,.08)}.tbl tr.rR{background:rgba(249,115,22,.08)}
+  .icard{background:#0a1222;border:1px solid #1e293b;border-radius:.5rem;padding:.35rem;margin-bottom:.35rem}
+  .lbl{display:block;font-size:10px;color:#94a3b8;margin-bottom:1px}
+  /* topologie */
+  #topo{width:100%;height:100%;touch-action:none;display:block;background-image:radial-gradient(#1e293b 1px,transparent 1px);background-size:24px 24px}
+  .dev{cursor:grab}.dev text{pointer-events:none;user-select:none}
+  .dev .halo{opacity:0}.dev.sel .halo{opacity:1}
+  .lnk line.hit{stroke:transparent;stroke-width:16;cursor:pointer}
+  .lnk.lsel line.vis{stroke-width:6;filter:drop-shadow(0 0 5px #38bdf8)}
+  .linkmode .dev{cursor:crosshair}
+  .fx-ok{animation:fxok 1.2s ease-out}
+  .fx-drop{animation:fxdrop 1.2s ease-out}
+  .fx-ips{animation:fxips 1.3s ease-out}
+  .fx-nat{animation:fxnat 1.1s ease-out}
+  .fx-l2{animation:fxl2 .8s ease-out}
+  @keyframes fxok{0%,100%{filter:drop-shadow(0 0 0 #22c55e)}30%{filter:drop-shadow(0 0 10px #22c55e) drop-shadow(0 0 26px #22c55e)}}
+  @keyframes fxdrop{0%,100%{filter:drop-shadow(0 0 0 #ef4444)}20%{filter:drop-shadow(0 0 12px #ef4444) drop-shadow(0 0 30px #ef4444)}}
+  @keyframes fxips{0%,100%{filter:drop-shadow(0 0 0 #f97316)}25%{filter:drop-shadow(0 0 12px #f97316) drop-shadow(0 0 32px #f97316)}}
+  @keyframes fxnat{0%,100%{filter:drop-shadow(0 0 0 #a78bfa)}30%{filter:drop-shadow(0 0 12px #a78bfa) drop-shadow(0 0 24px #a78bfa)}}
+  @keyframes fxl2{0%,100%{filter:drop-shadow(0 0 0 #22d3ee)}40%{filter:drop-shadow(0 0 8px #22d3ee)}}
+  /* explications & logs */
+  .ex{border-left:3px solid #38bdf8;padding:.3rem .5rem;margin:.25rem 0;font-size:.74rem;background:#0f1a2e;border-radius:.25rem;animation:slidein .25s ease-out}
+  @keyframes slidein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .logl{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;line-height:1.35;padding:1px 4px;border-left:3px solid transparent;word-break:break-all}
+  .logl.allow{color:#4ade80;border-color:#16a34a}.logl.drop{color:#f87171;border-color:#dc2626}.logl.ips{color:#fb923c;border-color:#ea580c}
+  .logl.nat{color:#c4b5fd;border-color:#7c3aed}.logl.info{color:#94a3b8;border-color:#334155}.logl.warn{color:#facc15;border-color:#ca8a04}
+  kbd{font-family:ui-monospace,monospace;font-size:10px;padding:0 4px;border:1px solid #475569;border-radius:3px;background:#0f172a}
+  .tbl tr.rHit td{box-shadow:inset 0 2px 0 #38bdf8,inset 0 -2px 0 #38bdf8}
+  .lnk.lact line.vis{stroke-width:7;filter:drop-shadow(0 0 7px #fff)}
+  #modal{background:rgba(2,6,23,.75)}
+  .toast{padding:.5rem .8rem;border-radius:.5rem;background:#0f172a;border:1px solid #334155;font-size:.78rem;margin-top:.4rem;animation:slidein .2s;box-shadow:0 6px 20px rgba(0,0,0,.5)}
+  .toast.err{border-color:#ef4444;color:#fecaca}.toast.ok{border-color:#22c55e}
+  ::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:#334155;border-radius:6px}
+  details>summary{cursor:pointer;font-size:.72rem;color:#7dd3fc}
+</style>
+</head>
+<body class="min-h-screen">
+
+<!-- ====================== EN-TÊTE ====================== -->
+<header class="flex flex-wrap items-center gap-2 px-3 py-2 border-b border-slate-800 bg-slate-950/90 sticky top-0 z-30 backdrop-blur">
+  <div class="flex items-center gap-2">
+    <div class="text-2xl">🧱</div>
+    <div><div class="font-bold leading-tight">NetSim <span class="text-sky-400">Firewall Lab</span></div>
+    <div class="text-[10px] text-slate-500 leading-none">Simulateur réseau &amp; pare-feu pédagogique</div></div>
+  </div>
+  <select id="labSel" class="in" style="width:auto">
+    <option value="lab1">Lab 1 – LAN / DMZ / Internet (3 règles)</option>
+    <option value="lab2">Lab 2 – Entreprise : VLAN, trunk, NAT, DNAT</option>
+    <option value="lab3">Lab 3 – Dépannage VLAN (réseau cassé)</option>
+    <option value="lab4">Lab 4 – Défense en profondeur (2 pare-feu en cascade)</option>
+    <option value="lab5">Lab 5 – DHCP : serveur, réservation, relais</option>
+    <option value="lab6">Lab 6 – Faux serveur DHCP &amp; DHCP snooping</option>
+    <option value="sandbox">Bac à sable vide</option>
+  </select>
+  <button class="btn" data-do="loadLab">📂 Charger</button>
+  <div class="flex-1"></div>
+  <label class="flex items-center gap-1 text-xs text-slate-400">Vitesse <input id="speed" type="range" min="0.5" max="4" step="0.5" value="1"></label>
+  <label class="flex items-center gap-1 text-xs text-slate-400">Pas-à-pas <button id="stepTgl" class="sw" data-do="toggleStep"></button></label>
+  <button class="btn danger" data-do="stop">⏹ Stop</button>
+  <button class="btn" data-do="undo" title="Annuler (Ctrl+Z)">↶</button>
+  <button class="btn" data-do="redo" title="Rétablir (Ctrl+Y)">↷</button>
+  <button class="btn" data-do="matrix">📊 Matrice</button>
+  <button class="btn" data-do="challenges">🏆 Défis</button>
+  <button class="btn" data-do="export">⬇ Export</button>
+  <button class="btn" data-do="import">⬆ Import</button><input type="file" id="fileIn" accept=".json" hidden>
+  <button class="btn" data-do="help">❓ Aide</button>
+</header>
+
+<main class="p-2 space-y-2 max-w-[1700px] mx-auto">
+
+<!-- ====================== 1. PANNEAU DE CONFIGURATION ====================== -->
+<section class="panel">
+  <div class="ph"><span>① Panneau de configuration — pare-feu / routeur</span><span class="normal-case tracking-normal text-slate-500">Les modifications sont sauvegardées automatiquement dans le navigateur</span></div>
+  <div id="cfgBar" class="flex flex-wrap items-center gap-x-6 gap-y-2 p-2 border-b border-slate-800"></div>
+  <div id="tabs" class="px-2 pt-2 flex gap-1 flex-wrap"></div>
+  <div id="tabBody" class="p-2 overflow-auto" style="max-height:300px"></div>
+</section>
+
+<!-- ====================== 2-3. GÉNÉRATEUR / TOPOLOGIE / INSPECTEUR ====================== -->
+<section class="grid grid-cols-12 gap-2">
+  <aside class="panel col-span-12 md:col-span-4 xl:col-span-3 flex flex-col">
+    <div class="ph">② Générateur de trafic</div>
+    <div id="gen" class="p-2 overflow-auto" style="max-height:640px"></div>
+  </aside>
+
+  <div class="panel col-span-12 md:col-span-8 xl:col-span-6 flex flex-col">
+    <div class="ph">
+      <span>③ Zone d'animation — topologie</span>
+      <div class="flex flex-wrap gap-1 normal-case tracking-normal">
+        <button class="btn" data-do="add" data-t="pc">＋ 💻 PC</button>
+        <button class="btn" data-do="add" data-t="server">＋ 🗄️ Serveur</button>
+        <button class="btn" data-do="add" data-t="switch">＋ 🔀 Switch</button>
+        <button class="btn" data-do="add" data-t="firewall">＋ 🧱 Pare-feu</button>
+        <button class="btn" data-do="add" data-t="cloud">＋ ☁️ Internet</button>
+        <button class="btn" id="linkBtn" data-do="linkMode">🔌 Câbler</button>
+        <button class="btn" data-do="vlans">🏷️ VLAN</button>
+        <button class="btn danger" data-do="delSel">🗑 Suppr.</button>
+      </div>
+    </div>
+    <div class="relative flex-1" style="min-height:560px;height:60vh">
+      <svg id="topo" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid meet">
+        <g id="scene"></g>
+        <g id="fx"></g>
+        <g id="pkt" style="display:none"><circle r="11" stroke="#fff" stroke-width="2"/><text y="-17" text-anchor="middle" font-size="14" font-weight="700" fill="#fff" stroke="#020617" stroke-width="4" paint-order="stroke"></text></g>
+      </svg>
+      <div id="hint" class="hidden absolute top-2 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-sky-600 text-xs font-semibold"></div>
+      <div class="absolute bottom-1 left-2 text-[10px] text-slate-500 pointer-events-none">Câbles : couleur = VLAN d'accès · pointillé violet = trunk 802.1Q · glisser pour déplacer · clic = configurer</div>
+    </div>
+  </div>
+
+  <aside class="panel col-span-12 xl:col-span-3 flex flex-col">
+    <div class="ph">⚙ Inspecteur / configuration de l'équipement</div>
+    <div id="inspector" class="p-2 overflow-auto" style="max-height:640px"></div>
+  </aside>
+</section>
+
+<!-- ====================== 4. CONSOLE ====================== -->
+<section class="grid grid-cols-12 gap-2">
+  <div class="panel col-span-12 lg:col-span-4 flex flex-col">
+    <div class="ph"><span>④a Table d'états (conntrack) &amp; NAT</span><button class="chip" data-do="clearConn">Vider</button></div>
+    <div id="stateBox" class="p-2 overflow-auto text-xs" style="height:300px"></div>
+  </div>
+  <div class="panel col-span-12 lg:col-span-4 flex flex-col">
+    <div class="ph"><span>🎓 Explication pas à pas</span>
+      <span class="flex gap-1"><button id="nextBtn" class="btn pri hidden" data-do="next">Étape suivante ▶ (Espace)</button><button class="chip" data-do="clearExplain">Effacer</button></span></div>
+    <div id="explain" class="p-2 overflow-auto" style="height:300px"></div>
+  </div>
+  <div class="panel col-span-12 lg:col-span-4 flex flex-col">
+    <div class="ph"><span>④b Syslog temps réel <span id="stats" class="normal-case tracking-normal text-slate-500 ml-1"></span></span><span class="flex gap-1"><button class="chip" data-do="dlLogs">⬇ .log</button><button class="chip" data-do="clearLogs">Effacer</button></span></div>
+    <div id="syslog" class="p-1 overflow-auto bg-black/30" style="height:300px"></div>
+  </div>
+</section>
+</main>
+
+
+<div id="modal" class="hidden fixed inset-0 z-50 items-center justify-center p-3"><div id="modalBox" class="panel p-4 w-full max-w-2xl max-h-[88vh] overflow-auto text-sm"></div></div>
+<div id="toasts" class="fixed bottom-3 right-3 z-50 max-w-sm"></div>
+
+<script>
+'use strict';
+/* =====================================================================
+   NetSim Firewall Lab
+   Simulateur pédagogique de réseau et de pare-feu (fichier autonome).
+   Sommaire :
+     0. Outils            5. Moteur L2 (VLAN / switch / trunk)
+     1. Données & labs    6. Moteur L3 + pare-feu (ACL, NAT, état, IPS)
+     2. Rendu topologie   7. Génération de trafic & scénarios
+     3. Panneaux (UI)     8. Défis pédagogiques
+     4. Explications/logs 9. Événements & démarrage
+   ===================================================================== */
+
+/* ===================== 0. OUTILS ===================== */
+const NS='http://www.w3.org/2000/svg';
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const B=s=>`<b>${esc(s)}</b>`;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const uid=p=>(p||'x')+Math.random().toString(36).slice(2,8);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const ephemeral=()=>49152+Math.floor(Math.random()*16000);
+
+/* --- Adresses IPv4 --- */
+function ip2int(ip){
+  const m=/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(String(ip||'').trim());
+  if(!m) return null; const o=m.slice(1).map(Number); if(o.some(x=>x>255)) return null;
+  return ((o[0]<<24)>>>0)+(o[1]<<16)+(o[2]<<8)+o[3];
+}
+const validIp=ip=>ip2int(ip)!==null;
+function inNet(ip,net,prefix){
+  const a=ip2int(ip),n=ip2int(net); if(a===null||n===null) return false;
+  if(!prefix) return true;
+  const mask=(0xFFFFFFFF<<(32-prefix))>>>0;
+  return ((a&mask)>>>0)===((n&mask)>>>0);
+}
+const isPrivate=ip=>inNet(ip,'10.0.0.0',8)||inNet(ip,'172.16.0.0',12)||inNet(ip,'192.168.0.0',16);
+/* "any", "10.0.0.5" ou "10.0.0.0/24" */
+function cidrMatch(ip,spec){
+  spec=String(spec==null?'any':spec).trim().toLowerCase();
+  if(spec===''||spec==='any'||spec==='*'||spec==='0.0.0.0/0') return true;
+  const [n,p]=spec.split('/'); return inNet(ip,n,p===undefined?32:parseInt(p,10));
+}
+/* "any", "80", "80,443", "1024-65535" */
+const anyPort=s=>['','any','*'].includes(String(s==null?'':s).trim().toLowerCase());
+function portMatch(spec,port){
+  if(anyPort(spec)) return true;
+  return String(spec).split(',').some(tok=>{
+    tok=tok.trim();
+    if(tok.includes('-')){const [a,b]=tok.split('-').map(Number);return port>=a&&port<=b;}
+    return Number(tok)===port;
+  });
+}
+const PORTS={21:'FTP',22:'SSH',23:'Telnet',25:'SMTP',53:'DNS',80:'HTTP',110:'POP3',123:'NTP',143:'IMAP',443:'HTTPS',445:'SMB',993:'IMAPS',3306:'MySQL',3389:'RDP',8080:'HTTP-alt',8443:'HTTPS-alt'};
+const svcName=p=>PORTS[p]?`${p}/${PORTS[p]}`:String(p);
+const TLS_PORTS=[443,8443,993,995,465];
+
+/* Types de contenu (charges utiles) pour tester l'IPS */
+const CONTENT={
+  normal:{label:'Normal (légitime)',mal:false},
+  sqli:{label:'Malveillant – Injection SQL',mal:true,key:'sqli',sid:2001,name:"WEB-ATTACK SQL Injection (' OR 1=1 --)"},
+  xss:{label:'Malveillant – XSS (<script>)',mal:true,key:'xss',sid:2002,name:'WEB-ATTACK Cross-Site Scripting'},
+  shellcode:{label:'Malveillant – Shellcode / exploit',mal:true,key:'shellcode',sid:2003,name:'EXPLOIT x86 NOP sled / shellcode'},
+  malware:{label:'Malveillant – Malware / C2',mal:true,key:'malware',sid:2004,name:'MALWARE Command & Control beacon'},
+  scan:{label:'Malveillant – Scan de ports (Nmap)',mal:true,key:'scan',sid:2005,behavior:true,name:'SCAN Nmap SYN scan (comportemental)'},
+  brute:{label:'Malveillant – Brute force de mots de passe',mal:true,key:'brute',sid:2006,behavior:true,name:'BRUTE-FORCE tentatives de connexion répétées'}
+};
+
+/* ===================== 1. DONNÉES & LABS ===================== */
+const KEY='netsim-fw-lab-v1';
+let S={devices:[],links:[],vlans:[],activeFw:null};
+const ui={tab:'acl',sel:null,linkMode:false,linkFirst:null,
+  gen:{dev:null,srcIp:'',dst:'',proto:'tcp',dport:'443',flags:'SYN',content:'normal',auto:true}};
+const sim={busy:false,q:[],step:false,speed:1,abort:false,waiting:null};
+let DRY=false;                 // true = simulation « silencieuse » (défis)
+const LOGS=[];
+const stats={sent:0,ok:0,blocked:0,ips:0};
+function renderStats(){const e=$('#stats');if(e) e.textContent=`Σ ${stats.sent} paquets · ✅${stats.ok} · ⛔${stats.blocked} · 🛡️${stats.ips}`;}
+function updateStats(r){stats.sent++;if(!r.delivered){if(r.ips) stats.ips++;else stats.blocked++;}else stats.ok++;renderStats();}
+
+const dev=id=>S.devices.find(d=>d.id===id);
+const byName=n=>S.devices.find(d=>d.name===n);
+const ifc=(d,id)=>d&&d.ifaces.find(i=>i.id===id);
+const curFw=()=>{const d=dev(S.activeFw);return d&&d.type==='firewall'?d:S.devices.find(x=>x.type==='firewall')||null;};
+const ifUp=(d,i)=>i.up&&(!i.parent||(ifc(d,i.parent)&&ifc(d,i.parent).up));
+const linkAt=(d,iid)=>S.links.find(l=>(l.a.dev===d.id&&l.a.iface===iid)||(l.b.dev===d.id&&l.b.iface===iid));
+const farEnd=(l,d,iid)=>(l.a.dev===d.id&&l.a.iface===iid)?l.b:l.a;
+
+const genMac=()=>'02:00:5e:'+[0,0,0].map(()=>Math.floor(Math.random()*256).toString(16).padStart(2,'0')).join(':');
+function newIface(name,x){return Object.assign({id:uid('if'),name,ip:'',prefix:24,up:true,zone:'LAN',mode:'access',vlan:1,allowed:'all',parent:null,tag:null,mac:genMac(),dhcp:false,relay:'',lease:null,trust:false},x||{});}
+function aclRule(o){return Object.assign({id:uid('r'),en:true,name:'',sz:'ANY',dz:'ANY',sip:'any',dip:'any',proto:'any',sp:'any',dp:'any',fl:'any',act:'ALLOW',hits:0,locked:false},o||{});}
+const implicitRule=()=>aclRule({name:'Implicite – tout le reste est refusé',act:'DROP',locked:true});
+function natRule(o){return Object.assign({id:uid('n'),en:true,type:'SNAT',name:'',zone:'INTERNET',match:'any',proto:'any',dport:'any',toIp:'',toPort:''},o||{});}
+function newFwCfg(){
+  return {stateful:true,timeout:5,zones:['LAN','DMZ','INTERNET'],acl:[implicitRule()],nat:[],routes:[],
+    ips:{enabled:false,decrypt:true,sigs:{sqli:true,xss:true,shellcode:true,malware:true,scan:true,brute:true},hits:{}},conn:[]};
+}
+/* DHCP : configuration du serveur (pools, réservations MAC, baux en cours) */
+const newDhcp=()=>({enabled:false,pools:[],reservations:[],leases:[]});
+const dhcpPool=o=>Object.assign({id:uid('dp'),en:true,name:'Pool',start:'',end:'',prefix:24,gw:'',dns:'',lease:600,excl:''},o||{});
+function mkDevice(type,name,x,y){
+  const d={id:uid('d'),type,name,x,y,ifaces:[],gw:'',dns:'',tcp:'',udp:'',ping:true,aliases:[]};
+  if(type==='pc'||type==='server') d.ifaces=[newIface('eth0')];
+  if(type==='server') d.tcp='22,80,443';
+  if(type==='switch') for(let i=1;i<=8;i++) d.ifaces.push(newIface('Fa0/'+i));
+  if(type==='firewall'){d.ifaces=[newIface('eth0',{zone:'INTERNET'}),newIface('eth1',{zone:'LAN'}),newIface('eth2',{zone:'DMZ'})];d.fw=newFwCfg();}
+  if(type==='cloud') d.ifaces=[newIface('eth0',{prefix:30,zone:'INTERNET'})];
+  if(type==='server'||type==='firewall') d.dhcp=newDhcp();
+  return d;
+}
+function setIf(d,idx,ip,prefix,extra){Object.assign(d.ifaces[idx],{ip,prefix},extra||{});}
+function cable(a,ia,b,ib){S.links.push({id:uid('l'),a:{dev:a.id,iface:a.ifaces[ia].id},b:{dev:b.id,iface:b.ifaces[ib].id}});}
+const defVlans=()=>[{id:1,name:'default'},{id:10,name:'COMPTA'},{id:20,name:'SERVEURS'},{id:30,name:'INVITES'}];
+
+function inetCloud(x,y){
+  const c=mkDevice('cloud','Internet',x,y); setIf(c,0,'203.0.113.1',30); c.gw='203.0.113.2';
+  c.aliases=[{ip:'93.184.216.34',label:'Site web public',tcp:'80,443',udp:'',ping:true},
+             {ip:'185.220.101.5',label:'Hacker',tcp:'',udp:'',ping:false},
+             {ip:'8.8.8.8',label:'DNS public',tcp:'53',udp:'53',ping:true}];
+  return c;
+}
+/* Lab 1 : exactement les 3 règles demandées */
+function lab1(){
+  const cloud=inetCloud(130,330);
+  const fw=mkDevice('firewall','FW1',500,330);
+  setIf(fw,0,'203.0.113.2',30);setIf(fw,1,'192.168.10.1',24);setIf(fw,2,'198.51.100.1',28);
+  fw.fw.acl=[aclRule({name:'LAN → Web',sz:'LAN',dz:'INTERNET',proto:'tcp',dp:'80,443',act:'ALLOW'}),
+             aclRule({name:'SSH interdit depuis Internet',sz:'INTERNET',dz:'DMZ',proto:'tcp',dp:'22',act:'DROP'}),implicitRule()];
+  fw.fw.nat=[natRule({name:'Masquerade LAN → Internet',zone:'INTERNET',match:'192.168.0.0/16'})];
+  fw.fw.routes=[{id:uid('rt'),en:true,dest:'0.0.0.0/0',via:'203.0.113.1'}];
+  const srv=mkDevice('server','SRV-DMZ',900,120);setIf(srv,0,'198.51.100.10',28);srv.gw='198.51.100.1';srv.tcp='22,80,443';
+  const sw=mkDevice('switch','SW-LAN',900,480);
+  const p1=mkDevice('pc','PC-LAN1',740,625);setIf(p1,0,'192.168.10.11',24);p1.gw='192.168.10.1';
+  const p2=mkDevice('pc','PC-LAN2',1060,625);setIf(p2,0,'192.168.10.12',24);p2.gw='192.168.10.1';
+  S.devices=[cloud,fw,srv,sw,p1,p2];S.links=[];
+  cable(cloud,0,fw,0);cable(fw,2,srv,0);cable(fw,1,sw,0);cable(sw,1,p1,0);cable(sw,2,p2,0);
+  S.vlans=defVlans();S.activeFw=fw.id;
+}
+/* Lab 2 : entreprise (VLAN 10/20/30, routeur « on a stick », NAT, DNAT) – broken=true → Lab 3 */
+function lab2(broken){
+  const cloud=inetCloud(120,330);
+  const fw=mkDevice('firewall','FW-CORE',450,330);
+  fw.fw.zones=['COMPTA','SERVEURS','INVITES','INTERNET'];
+  fw.ifaces=[newIface('eth0',{zone:'INTERNET'}),newIface('eth1',{zone:'-'})];
+  setIf(fw,0,'203.0.113.2',30);
+  const p=fw.ifaces[1].id;
+  fw.ifaces.push(newIface('eth1.10',{parent:p,tag:10,zone:'COMPTA',ip:'10.10.10.1',prefix:24}));
+  fw.ifaces.push(newIface('eth1.20',{parent:p,tag:20,zone:'SERVEURS',ip:'10.10.20.1',prefix:24}));
+  fw.ifaces.push(newIface('eth1.30',{parent:p,tag:30,zone:'INVITES',ip:'10.10.30.1',prefix:24}));
+  fw.fw.acl=[
+    aclRule({name:'Ping vers le pare-feu',sz:'ANY',dz:'FIREWALL',proto:'icmp',act:'ALLOW'}),
+    aclRule({name:'Compta → ERP (HTTPS)',sz:'COMPTA',dz:'SERVEURS',proto:'tcp',dp:'443',act:'ALLOW'}),
+    aclRule({name:'Compta → Web',sz:'COMPTA',dz:'INTERNET',proto:'tcp',dp:'80,443',act:'ALLOW'}),
+    aclRule({name:'Invités → Web',sz:'INVITES',dz:'INTERNET',proto:'tcp',dp:'80,443',act:'ALLOW'}),
+    aclRule({name:'ERP → mises à jour',sz:'SERVEURS',dz:'INTERNET',proto:'tcp',dp:'443',act:'ALLOW'}),
+    aclRule({name:'Publication ERP (DNAT)',sz:'INTERNET',dz:'SERVEURS',proto:'tcp',dp:'443',act:'ALLOW'}),
+    implicitRule()];
+  fw.fw.nat=[natRule({name:'Masquerade interne',zone:'INTERNET',match:'10.10.0.0/16'}),
+             natRule({type:'DNAT',name:'ERP publié sur 8443',zone:'INTERNET',match:'203.0.113.2',proto:'tcp',dport:'8443',toIp:'10.10.20.10',toPort:'443'})];
+  fw.fw.routes=[{id:uid('rt'),en:true,dest:'0.0.0.0/0',via:'203.0.113.1'}];
+  const sw=mkDevice('switch','SW-CORE',790,330);
+  sw.ifaces[0].mode='trunk';sw.ifaces[0].allowed=broken?'10,30':'10,20,30';
+  sw.ifaces[1].vlan=10;sw.ifaces[2].vlan=broken?30:10;sw.ifaces[3].vlan=20;sw.ifaces[4].vlan=30;
+  const a=mkDevice('pc','PC-COMPTA1',1060,140);setIf(a,0,'10.10.10.11',24);a.gw='10.10.10.1';
+  const b=mkDevice('pc','PC-COMPTA2',1090,270);setIf(b,0,'10.10.10.12',24);b.gw='10.10.10.1';
+  const s=mkDevice('server','SRV-ERP',1090,410);setIf(s,0,'10.10.20.10',24);s.gw='10.10.20.1';s.tcp='22,443';
+  const g=mkDevice('pc','PC-INVITE',1060,560);setIf(g,0,'10.10.30.11',24);g.gw='10.10.30.1';
+  S.devices=[cloud,fw,sw,a,b,s,g];S.links=[];
+  cable(cloud,0,fw,0);cable(fw,1,sw,0);cable(sw,1,a,0);cable(sw,2,b,0);cable(sw,3,s,0);cable(sw,4,g,0);
+  S.vlans=defVlans();S.activeFw=fw.id;
+}
+function labSandbox(){
+  const c=mkDevice('cloud','Internet',120,330);setIf(c,0,'203.0.113.1',30);
+  c.aliases=[{ip:'93.184.216.34',label:'Site web public',tcp:'80,443',udp:'',ping:true}];
+  S.devices=[c];S.links=[];S.vlans=defVlans();S.activeFw=null;
+}
+/* Lab 4 : deux pare-feu en cascade (DMZ entre Internet et le pare-feu interne) */
+function lab4(){
+  const cloud=inetCloud(110,330);
+  const fe=mkDevice('firewall','FW-EXT',430,330);
+  fe.fw.zones=['INTERNET','DMZ','TRANSIT'];
+  setIf(fe,0,'203.0.113.2',30,{zone:'INTERNET'});setIf(fe,1,'172.16.0.1',24,{zone:'DMZ'});setIf(fe,2,'10.255.0.1',30,{zone:'TRANSIT'});
+  fe.fw.acl=[aclRule({name:'Internet → site web de la DMZ',sz:'INTERNET',dz:'DMZ',proto:'tcp',dp:'80,443',act:'ALLOW'}),
+             aclRule({name:'Réseau interne → Web',sz:'TRANSIT',dz:'INTERNET',proto:'tcp',dp:'80,443',act:'ALLOW'}),implicitRule()];
+  fe.fw.nat=[natRule({name:'Masquerade réseau interne',zone:'INTERNET',match:'192.168.0.0/16'})];
+  fe.fw.routes=[{id:uid('rt'),en:true,dest:'0.0.0.0/0',via:'203.0.113.1'},{id:uid('rt'),en:true,dest:'192.168.50.0/24',via:'10.255.0.2'}];
+  const fi=mkDevice('firewall','FW-INT',760,330);
+  fi.fw.zones=['EXTERNE','LAN'];
+  fi.ifaces=[newIface('eth0',{zone:'EXTERNE'}),newIface('eth1',{zone:'LAN'})];
+  setIf(fi,0,'10.255.0.2',30);setIf(fi,1,'192.168.50.1',24);
+  fi.fw.acl=[aclRule({name:'LAN → Web',sz:'LAN',dz:'EXTERNE',proto:'tcp',dp:'80,443',act:'ALLOW'}),implicitRule()];
+  fi.fw.routes=[{id:uid('rt'),en:true,dest:'0.0.0.0/0',via:'10.255.0.1'}];
+  const web=mkDevice('server','SRV-WEB',430,110);setIf(web,0,'172.16.0.10',24);web.gw='172.16.0.1';web.tcp='22,80,443';
+  const sw=mkDevice('switch','SW-LAN',950,330);
+  const p1=mkDevice('pc','PC-LAN1',1090,190);setIf(p1,0,'192.168.50.11',24);p1.gw='192.168.50.1';
+  const p2=mkDevice('pc','PC-LAN2',1090,480);setIf(p2,0,'192.168.50.12',24);p2.gw='192.168.50.1';
+  S.devices=[cloud,fe,web,fi,sw,p1,p2];S.links=[];
+  cable(cloud,0,fe,0);cable(fe,1,web,0);cable(fe,2,fi,0);cable(fi,1,sw,0);cable(sw,1,p1,0);cable(sw,2,p2,0);
+  S.vlans=defVlans();S.activeFw=fe.id;
+}
+/* Lab 5 : DHCP – serveur central dans la DMZ + relais DHCP sur le pare-feu (le piège : la réponse du serveur est destinée au PARE-FEU) */
+function lab5(){
+  const cloud=inetCloud(120,330);
+  const fw=mkDevice('firewall','FW1',470,330);
+  setIf(fw,0,'203.0.113.2',30);setIf(fw,1,'192.168.10.1',24);setIf(fw,2,'198.51.100.1',28);
+  fw.ifaces[1].relay='198.51.100.10';
+  fw.fw.acl=[aclRule({name:'LAN → Web',sz:'LAN',dz:'INTERNET',proto:'tcp',dp:'80,443',act:'ALLOW'}),implicitRule()];
+  fw.fw.nat=[natRule({name:'Masquerade LAN → Internet',zone:'INTERNET',match:'192.168.0.0/16'})];
+  fw.fw.routes=[{id:uid('rt'),en:true,dest:'0.0.0.0/0',via:'203.0.113.1'}];
+  const srv=mkDevice('server','SRV-DHCP',860,110);setIf(srv,0,'198.51.100.10',28);srv.gw='198.51.100.1';srv.tcp='22';srv.udp='67';
+  srv.dhcp.enabled=true;
+  srv.dhcp.pools=[dhcpPool({name:'LAN-POOL',start:'192.168.10.100',end:'192.168.10.150',prefix:24,gw:'192.168.10.1',dns:'8.8.8.8',lease:120})];
+  srv.dhcp.reservations=[{id:uid('rs'),mac:'02:00:5e:00:00:02',ip:'192.168.10.50',name:'PC-LAN2 (réservation)'}];
+  const sw=mkDevice('switch','SW-LAN',860,480);
+  const p1=mkDevice('pc','PC-LAN1',700,625),p2=mkDevice('pc','PC-LAN2',880,640),p3=mkDevice('pc','PC-LAN3',1060,625);
+  p1.ifaces[0].mac='02:00:5e:00:00:01';p1.ifaces[0].dhcp=true;
+  p2.ifaces[0].mac='02:00:5e:00:00:02';p2.ifaces[0].dhcp=true;
+  p3.ifaces[0].mac='02:00:5e:00:00:03';setIf(p3,0,'192.168.10.120',24);p3.gw='192.168.10.1';
+  S.devices=[cloud,fw,srv,sw,p1,p2,p3];S.links=[];
+  cable(cloud,0,fw,0);cable(fw,2,srv,0);cable(fw,1,sw,0);cable(sw,1,p1,0);cable(sw,2,p2,0);cable(sw,3,p3,0);
+  S.vlans=defVlans();S.activeFw=fw.id;
+}
+/* Lab 6 : faux serveur DHCP (rogue) et DHCP snooping */
+function lab6(){
+  const cloud=inetCloud(120,330);
+  const fw=mkDevice('firewall','FW1',450,330);
+  setIf(fw,0,'203.0.113.2',30);setIf(fw,1,'192.168.10.1',24,{zone:'LAN'});fw.ifaces[2].zone='DMZ';
+  fw.fw.acl=[aclRule({name:'LAN → Web',sz:'LAN',dz:'INTERNET',proto:'tcp',dp:'80,443',act:'ALLOW'}),implicitRule()];
+  fw.fw.nat=[natRule({name:'Masquerade LAN → Internet',zone:'INTERNET',match:'192.168.0.0/16'})];
+  fw.fw.routes=[{id:uid('rt'),en:true,dest:'0.0.0.0/0',via:'203.0.113.1'}];
+  const sw=mkDevice('switch','SW-LAN',760,330);
+  const bad=mkDevice('server','FAUX-DHCP',1010,110);setIf(bad,0,'192.168.10.66',24);bad.gw='192.168.10.1';bad.tcp='';
+  bad.dhcp.enabled=true;bad.dhcp.pools=[dhcpPool({name:'PIEGE',start:'192.168.10.100',end:'192.168.10.150',prefix:24,gw:'192.168.10.66',dns:'6.6.6.6',lease:3600})];
+  const ok=mkDevice('server','SRV-DHCP',1010,330);setIf(ok,0,'192.168.10.2',24);ok.gw='192.168.10.1';ok.tcp='';
+  ok.dhcp.enabled=true;ok.dhcp.pools=[dhcpPool({name:'LAN',start:'192.168.10.100',end:'192.168.10.150',prefix:24,gw:'192.168.10.1',dns:'8.8.8.8',lease:300})];
+  const p1=mkDevice('pc','PC-LAN1',760,610),p2=mkDevice('pc','PC-LAN2',1000,610);
+  p1.ifaces[0].dhcp=true;p2.ifaces[0].dhcp=true;
+  S.devices=[cloud,fw,sw,bad,ok,p1,p2];S.links=[];
+  cable(cloud,0,fw,0);cable(fw,1,sw,0);cable(sw,1,bad,0);cable(sw,2,ok,0);cable(sw,3,p1,0);cable(sw,4,p2,0);
+  S.vlans=defVlans();S.activeFw=fw.id;
+}
+function loadLab(id){
+  if(sim.busy){toast('Arrêtez la simulation en cours avant de changer de lab','err');return;}
+  ({lab1,lab2:()=>lab2(false),lab3:()=>lab2(true),lab4,lab5,lab6,sandbox:labSandbox}[id]||lab1)();
+  ui.sel=null;ui.linkMode=false;ui.linkFirst=null;normalize();commit();clearExplain();
+  explainStatic('info','Lab chargé',{lab1:'Lab 1 : 3 zones (LAN, DMZ, Internet), règles de base, NAT masquerade. Envoyez un paquet pour voir le pare-feu décider.',lab2:'Lab 2 : VLAN 10/20/30 sur un trunk, routage inter-VLAN par sous-interfaces (« router on a stick »), NAT et redirection de port (DNAT).',lab3:'Lab 3 : même réseau que le Lab 2 mais avec 2 erreurs de configuration VLAN. À vous de les trouver !',lab4:'Lab 4 : deux pare-feu en cascade. FW-EXT protège la DMZ face à Internet, FW-INT protège le LAN. Chaque pare-feu a sa propre table d\'états et ses propres règles : sélectionnez-les tour à tour dans « Pare-feu actif ».',lab6:'Lab 6 : un faux serveur DHCP (FAUX-DHCP) s\'est branché sur le LAN. Lancez « Obtenir (DORA) » sur PC-LAN1 : le client prend la <b>première offre</b> reçue… et se retrouve avec une passerelle pirate. Défi 8 : neutralisez-le avec le <b>DHCP snooping</b> du switch.',lab5:'Lab 5 : DHCP. Le serveur SRV-DHCP (DMZ) distribue les adresses du LAN grâce au <b>relais DHCP</b> configuré sur FW1. PC-LAN1 et PC-LAN2 sont en DHCP, PC-LAN3 est en IP fixe (192.168.10.120, dans la plage : le serveur doit l\'éviter). Cliquez sur PC-LAN1 → « Obtenir (DORA) » : vous verrez que la réponse est bloquée… à vous de trouver pourquoi (défi 7).',sandbox:'Bac à sable : ajoutez des équipements avec la barre d\'outils, câblez-les, configurez-les.'}[id]);
+}
+/* Cohérence après chargement / import */
+function normalize(){
+  S.devices.forEach(d=>{
+    d.ifaces=d.ifaces||[];d.aliases=d.aliases||[];d.dns=d.dns||'';
+    d.ifaces.forEach(i=>{if(!i.mac) i.mac=genMac();i.dhcp=!!i.dhcp;i.relay=i.relay||'';i.trust=!!i.trust;if(!i.dhcp||!i.lease) i.lease=null;});
+    if(d.type==='switch') d.snoop=!!d.snoop;
+    if(d.type==='server'||d.type==='firewall'){
+      d.dhcp=Object.assign(newDhcp(),d.dhcp||{});
+      d.dhcp.pools=(d.dhcp.pools||[]).map(p=>dhcpPool(p));d.dhcp.reservations=d.dhcp.reservations||[];d.dhcp.leases=d.dhcp.leases||[];
+    }else delete d.dhcp;
+    if(d.type==='firewall'){
+      d.fw=Object.assign(newFwCfg(),d.fw||{});d.fw.conn=[];d.fw.lastHit=null;
+      d.fw.ips=Object.assign(newFwCfg().ips,d.fw.ips||{});d.fw.ips.hits=d.fw.ips.hits||{};
+      d.fw.acl=d.fw.acl.filter(r=>!r.locked);d.fw.acl.push(implicitRule());
+    }
+  });
+  if(!S.vlans||!S.vlans.length) S.vlans=defVlans();
+  if(!curFw()) S.activeFw=null; else if(!dev(S.activeFw)) S.activeFw=curFw().id;
+}
+let saveT=null;
+function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(S,(k,v)=>k==='conn'?[]:v));}catch(e){}},300);}
+/* Historique annuler / rétablir (instantanés JSON, sans les sessions) */
+const hist=[],redoStack=[];
+const snap=()=>JSON.stringify(S,(k,v)=>k==='conn'?[]:v);
+function pushHist(){const s=snap();if(hist[hist.length-1]===s) return;hist.push(s);if(hist.length>60) hist.shift();redoStack.length=0;}
+function restoreSnap(s){S=JSON.parse(s);normalize();ui.sel=null;ui.linkFirst=null;renderAll();save();}
+function undo(){if(sim.busy){toast('Attendez la fin de la simulation','err');return;}if(hist.length<2){toast('Rien à annuler');return;}redoStack.push(hist.pop());restoreSnap(hist[hist.length-1]);}
+function redoA(){if(sim.busy){toast('Attendez la fin de la simulation','err');return;}if(!redoStack.length){toast('Rien à rétablir');return;}const s=redoStack.pop();hist.push(s);restoreSnap(s);}
+function commit(){pushHist();save();renderAll();}
+
+/* ===================== 2. RENDU DE LA TOPOLOGIE ===================== */
+const VCOL=['#64748b','#38bdf8','#34d399','#fbbf24','#f472b6','#a78bfa','#fb923c','#2dd4bf'];
+const vlanColor=id=>id===1?'#64748b':VCOL[id%VCOL.length];
+const TCOL={pc:'#38bdf8',server:'#34d399',switch:'#22d3ee',firewall:'#f97316',cloud:'#94a3b8'};
+const TICON={pc:'💻',server:'🗄️',switch:'🔀',firewall:'🧱',cloud:'☁️'};
+const TNAME={pc:'PC',server:'Serveur',switch:'Switch',firewall:'Pare-feu',cloud:'Internet'};
+
+const tipOf=d=>`${d.name} (${TNAME[d.type]})\n`+d.ifaces.map(i=>`${i.name}: ${d.type==='switch'?(i.mode==='trunk'?'trunk '+i.allowed:'VLAN '+i.vlan):(i.ip?i.ip+'/'+i.prefix:'—')}${i.up?'':' (down)'}`).join('\n');
+function iconSVG(d){
+  const c=TCOL[d.type];
+  switch(d.type){
+    case 'cloud': return `<path d="M-26 16h50a15 15 0 0 0 2-29.8A21 21 0 0 0-14-9a13 13 0 0 0-12 25z" fill="#1e293b" stroke="${c}" stroke-width="2.5"/>`;
+    case 'pc': return `<rect x="-26" y="-22" width="52" height="34" rx="4" fill="#1e293b" stroke="${c}" stroke-width="2.5"/><rect x="-21" y="-17" width="42" height="24" rx="2" fill="${c}" opacity=".2"/><rect x="-6" y="12" width="12" height="7" fill="${c}"/><rect x="-16" y="19" width="32" height="4" rx="2" fill="${c}"/>`;
+    case 'server': return [-27,-10,7].map(y=>`<rect x="-22" y="${y}" width="44" height="15" rx="3" fill="#1e293b" stroke="${c}" stroke-width="2"/><circle cx="-14" cy="${y+7.5}" r="2.6" fill="#22c55e"/><rect x="2" y="${y+5.5}" width="16" height="4" rx="2" fill="${c}" opacity=".55"/>`).join('');
+    case 'switch': { let p=''; for(let i=0;i<8;i++) p+=`<rect x="${-24+i*6.2}" y="-4" width="4.5" height="7" fill="${c}" opacity=".8"/>`;
+      return `<rect x="-30" y="-14" width="60" height="28" rx="4" fill="#1e293b" stroke="${c}" stroke-width="2.5"/>${p}<path d="M-20 8h40M14 5l4 3-4 3" stroke="${c}" fill="none" stroke-width="1.6"/>`; }
+    case 'firewall': { const br=(x,y,w)=>`<rect x="${x}" y="${y}" width="${w}" height="14" rx="1.5" fill="#7c2d12" stroke="#fb923c" stroke-width="1.5"/>`;
+      return br(-30,-26,19)+br(-10,-26,19)+br(10,-26,19)+br(-30,-9,9)+br(-20,-9,19)+br(0,-9,19)+br(20,-9,10)+br(-30,8,19)+br(-10,8,19)+br(10,8,19); }
+  }
+  return '';
+}
+/* Adresses IP configurées sur plusieurs interfaces (alerte douce : légitime seulement si les réseaux sont isolés) */
+let DUP=new Map();
+function dupIps(){
+  const m=new Map(),add=(ip,who)=>{if(!validIp(ip)) return;if(!m.has(ip)) m.set(ip,[]);m.get(ip).push(who);};
+  S.devices.forEach(d=>{d.ifaces.forEach(i=>add(i.ip,d.name+':'+i.name));if(d.type==='cloud') d.aliases.forEach(a=>add(a.ip,d.name+' ('+a.label+')'));});
+  [...m].forEach(([k,v])=>{if(v.length<2) m.delete(k);});return m;
+}
+function devSub(d){
+  if(d.type==='firewall'){const z=[...new Set(d.ifaces.filter(i=>i.zone&&i.zone!=='-').map(i=>i.zone))];return z.join(' · ');}
+  if(d.type==='switch'){const n=d.ifaces.filter(i=>linkAt(d,i.id)).length;return `${n}/${d.ifaces.length} ports`;}
+  if(d.type==='cloud') return `${d.aliases.length} hôte(s) distant(s)`;
+  const i=d.ifaces.find(x=>validIp(x.ip));
+  if(i) return `${i.ip}/${i.prefix}`+(d.dhcp&&d.dhcp.enabled?' · DHCP':'')+(DUP.has(i.ip)?' ⚠ IP en double':'');
+  return d.ifaces.some(x=>x.dhcp)?'DHCP : pas de bail':'sans IP';
+}
+function endLabel(d,i){
+  let t=i.name;
+  if(d.type==='switch'){t+=i.mode==='trunk'?' T':` V${i.vlan}`;if(d.snoop&&i.trust) t+=' ✔';}
+  else{const subs=d.ifaces.filter(x=>x.parent===i.id);
+    if(subs.length) t+=' ▸'+subs.map(s=>s.tag).join(','); else if(d.type==='firewall'&&i.zone) t+=' ['+i.zone+']';}
+  return t;
+}
+function trunkLike(d,i){return d.type==='switch'?i.mode==='trunk':d.ifaces.some(x=>x.parent===i.id);}
+function linkStyle(l){
+  const A=dev(l.a.dev),Bd=dev(l.b.dev),ia=ifc(A,l.a.iface),ib=ifc(Bd,l.b.iface);
+  if(!ia||!ib) return {c:'#475569',dash:''};
+  if(trunkLike(A,ia)||trunkLike(Bd,ib)) return {c:'#a78bfa',dash:'8 5'};
+  for(const [d,i] of [[A,ia],[Bd,ib]]) if(d.type==='switch') return {c:vlanColor(i.vlan),dash:''};
+  return {c:'#64748b',dash:''};
+}
+function renderTopo(){
+  DUP=dupIps();
+  let h='';
+  S.links.forEach(l=>{
+    const A=dev(l.a.dev),Bd=dev(l.b.dev); if(!A||!Bd) return;
+    const st=linkStyle(l),ia=ifc(A,l.a.iface),ib=ifc(Bd,l.b.iface);
+    h+=`<g class="lnk${ui.sel&&ui.sel.kind==='link'&&ui.sel.id===l.id?' lsel':''}" data-link="${l.id}"><line class="vis" id="ln-${l.id}" stroke="${st.c}" stroke-width="3.5" ${st.dash?`stroke-dasharray="${st.dash}"`:''}/><line class="hit" id="lh-${l.id}"/>
+      <text id="la-${l.id}" text-anchor="middle" font-size="13" fill="#cbd5e1" stroke="#020617" stroke-width="3" paint-order="stroke">${esc(endLabel(A,ia))}</text>
+      <text id="lb-${l.id}" text-anchor="middle" font-size="13" fill="#cbd5e1" stroke="#020617" stroke-width="3" paint-order="stroke">${esc(endLabel(Bd,ib))}</text></g>`;
+  });
+  S.devices.forEach(d=>{
+    const act=d.id===S.activeFw&&d.type==='firewall';
+    h+=`<g class="dev${ui.sel&&ui.sel.kind==='dev'&&ui.sel.id===d.id?' sel':''}" id="dv-${d.id}" data-dev="${d.id}">
+      <title>${esc(tipOf(d))}</title><circle class="halo" r="50" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="5 5"/>
+      <g class="ico" transform="scale(1.3)">${iconSVG(d)}</g>
+      ${act?'<text y="-52" text-anchor="middle" font-size="12" fill="#fb923c" font-weight="700">▼ pare-feu actif</text>':''}
+      <text y="55" text-anchor="middle" fill="#f1f5f9" font-size="18" font-weight="700" stroke="#020617" stroke-width="4" paint-order="stroke">${esc(d.name)}</text>
+      <text y="73" text-anchor="middle" fill="#94a3b8" font-size="13" stroke="#020617" stroke-width="3" paint-order="stroke">${esc(devSub(d))}</text></g>`;
+  });
+  $('#scene').innerHTML=h;
+  updatePositions();
+  $('#topo').classList.toggle('linkmode',ui.linkMode);
+}
+function updatePositions(){
+  S.devices.forEach(d=>{const g=$('#dv-'+d.id);if(g) g.setAttribute('transform',`translate(${d.x},${d.y})`);});
+  S.links.forEach(l=>{
+    const A=dev(l.a.dev),Bd=dev(l.b.dev); if(!A||!Bd) return;
+    for(const id of ['ln-','lh-']){const e=$('#'+id+l.id);if(e){e.setAttribute('x1',A.x);e.setAttribute('y1',A.y);e.setAttribute('x2',Bd.x);e.setAttribute('y2',Bd.y);}}
+    const len=Math.hypot(Bd.x-A.x,Bd.y-A.y)||1,t=Math.min(0.3,62/len);
+    const la=$('#la-'+l.id),lb=$('#lb-'+l.id);
+    if(la){la.setAttribute('x',A.x+(Bd.x-A.x)*t);la.setAttribute('y',A.y+(Bd.y-A.y)*t-6);}
+    if(lb){lb.setAttribute('x',Bd.x+(A.x-Bd.x)*t);lb.setAttribute('y',Bd.y+(A.y-Bd.y)*t-6);}
+  });
+}
+function markSel(){
+  document.querySelectorAll('.dev').forEach(g=>g.classList.toggle('sel',!!ui.sel&&ui.sel.kind==='dev'&&ui.sel.id===g.dataset.dev));
+  document.querySelectorAll('.lnk').forEach(g=>g.classList.toggle('lsel',!!ui.sel&&ui.sel.kind==='link'&&ui.sel.id===g.dataset.link));
+}
+
+/* ----- animation du paquet et effets visuels ----- */
+const pktColor=p=>p.isReply?'#a3e635':((CONTENT[p.content]||CONTENT.normal).mal?'#fb7185':'#38bdf8');
+function hidePkt(){const p=$('#pkt');if(p) p.style.display='none';}
+function flashDev(d,cls){
+  if(DRY) return; const g=$('#dv-'+d.id+' .ico'); if(!g) return;
+  g.classList.remove(cls);void g.getBoundingClientRect();g.classList.add(cls);setTimeout(()=>g.classList.remove(cls),1300);
+}
+function animateMove(a,b,pkt,extra,linkId){
+  return new Promise((res,rej)=>{
+    if(DRY) return res();
+    if(sim.abort) return rej(new Error('abort'));
+    const el=$('#pkt'),c=el.querySelector('circle'),t=el.querySelector('text');
+    c.setAttribute('fill',pktColor(pkt));
+    t.textContent=(pkt.proto==='icmp'?'ICMP':pkt.proto.toUpperCase()+(pkt.dport?'/'+pkt.dport:''))+(pkt.flags&&pkt.proto==='tcp'?' '+pkt.flags:'')+(extra||'');
+    el.style.display='';
+    const lk=linkId?document.querySelector('[data-link="'+linkId+'"]'):null;if(lk) lk.classList.add('lact');
+    const dur=800/sim.speed,t0=performance.now(),x0=a.x,y0=a.y,x1=b.x,y1=b.y;
+    (function f(now){
+      if(sim.abort){if(lk) lk.classList.remove('lact');return rej(new Error('abort'));}
+      const k=Math.min(1,(now-t0)/dur),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+      el.setAttribute('transform',`translate(${x0+(x1-x0)*e},${y0+(y1-y0)*e})`);
+      if(k<1) requestAnimationFrame(f); else{if(lk) lk.classList.remove('lact');res();}
+    })(t0);
+  });
+}
+function boom(x,y,col){
+  if(DRY) return; const L=$('#fx'),parts=[];
+  for(let i=0;i<12;i++){const c=document.createElementNS(NS,'circle');c.setAttribute('r',3+Math.random()*3);c.setAttribute('fill',col);L.appendChild(c);parts.push({c,a:Math.random()*6.283,s:30+Math.random()*50});}
+  const ring=document.createElementNS(NS,'circle');ring.setAttribute('fill','none');ring.setAttribute('stroke',col);ring.setAttribute('stroke-width','3');L.appendChild(ring);
+  const t0=performance.now();
+  (function f(n){const k=Math.min(1,(n-t0)/750);
+    parts.forEach(p=>{p.c.setAttribute('cx',x+Math.cos(p.a)*p.s*k*2);p.c.setAttribute('cy',y+Math.sin(p.a)*p.s*k*2);p.c.setAttribute('opacity',1-k);});
+    ring.setAttribute('cx',x);ring.setAttribute('cy',y);ring.setAttribute('r',12+k*65);ring.setAttribute('opacity',1-k);
+    if(k<1) requestAnimationFrame(f); else{parts.forEach(p=>p.c.remove());ring.remove();}})(t0);
+}
+
+/* ===================== 4. EXPLICATIONS & LOGS ===================== */
+const EXK={ok:['✅','#22c55e'],drop:['⛔','#ef4444'],ips:['🛡️','#f97316'],nat:['🔁','#a78bfa'],info:['ℹ️','#38bdf8'],l2:['🔀','#22d3ee'],warn:['⚠️','#eab308'],done:['🎯','#34d399'],state:['🧠','#2dd4bf']};
+async function tick(ms){
+  if(DRY||ms<=0) return;
+  if(sim.abort) throw new Error('abort');
+  if(sim.step){$('#nextBtn').classList.remove('hidden');await new Promise(r=>{sim.waiting=r;});sim.waiting=null;$('#nextBtn').classList.add('hidden');}
+  else await sleep(ms/sim.speed);
+  if(sim.abort) throw new Error('abort');
+}
+function explainStatic(kind,title,body){
+  const [ic,col]=EXK[kind],box=$('#explain'),n=document.createElement('div');
+  n.className='ex';n.style.borderLeftColor=col;
+  n.innerHTML=`<div class="font-semibold" style="color:${col}">${ic} ${title}</div>${body?`<div class="text-slate-300 mt-0.5 leading-snug">${body}</div>`:''}`;
+  box.appendChild(n);box.scrollTop=box.scrollHeight;
+}
+async function explain(kind,title,body,ms){
+  if(DRY) return;
+  explainStatic(kind,title,body);
+  await tick(ms===undefined?650:ms);
+}
+function clearExplain(){$('#explain').innerHTML='';}
+function syslog(kind,host,msg){
+  const t=new Date(),ts=t.toTimeString().slice(0,8)+'.'+String(t.getMilliseconds()).padStart(3,'0');
+  if(DRY) return;
+  LOGS.push(`${ts} ${host} ${kind.toUpperCase()} ${msg}`);
+  const box=$('#syslog'),d=document.createElement('div');
+  d.className='logl '+kind;d.textContent=`${ts} ${host} ${msg}`;box.appendChild(d);
+  while(box.childNodes.length>500) box.removeChild(box.firstChild);
+  box.scrollTop=box.scrollHeight;
+}
+const pStr=p=>`${p.proto.toUpperCase()} ${p.src}${p.sport?':'+p.sport:''} → ${p.dst}${p.dport?':'+p.dport:''}`;
+function toast(msg,kind){
+  const t=document.createElement('div');t.className='toast '+(kind||'');t.textContent=msg;$('#toasts').appendChild(t);setTimeout(()=>t.remove(),3800);
+}
+
+/* ===================== 5. MOTEUR L2 (switch, VLAN, trunk, sous-interfaces) ===================== */
+const allowedHas=(p,v)=>(!p.allowed||p.allowed==='all')?true:portMatch(p.allowed,v);
+/* Cherche, par parcours en largeur, l'équipement qui possède l'IP « target » dans le même domaine de diffusion (VLAN). */
+/* target === null → diffusion (broadcast) : renvoie TOUS les équipements non-switch atteints dans le domaine de diffusion (utilisé par DHCP) */
+function l2Find(src,out,target){
+  const diag=[],found=[];
+  if(!ifUp(src,out)) return {error:true,diag:[`L'interface ${out.name} de ${src.name} est désactivée (down).`]};
+  const phys=out.parent?ifc(src,out.parent):out;
+  if(!linkAt(src,phys.id)) return {error:true,diag:[`Aucun câble n'est branché sur ${phys.name} de ${src.name}.`]};
+  const q=[{dev:src,port:phys,tag:out.parent?out.tag:null,path:[]}],seen=new Set();
+  while(q.length){
+    const cur=q.shift(),l=linkAt(cur.dev,cur.port.id); if(!l) continue;
+    const fe=farEnd(l,cur.dev,cur.port.id),nd=dev(fe.dev),np=nd&&ifc(nd,fe.iface); if(!nd||!np) continue;
+    if(!np.up){diag.push(`Le port ${np.name} de ${nd.name} est désactivé.`);continue;}
+    const hop={from:cur.dev.id,to:nd.id,link:l.id,tag:cur.tag,note:''};
+    if(nd.type==='switch'){
+      let v;
+      if(np.mode==='access'){
+        if(cur.tag!=null){diag.push(`${nd.name} ${np.name} : port ACCESS, la trame étiquetée 802.1Q (VLAN ${cur.tag}) est rejetée.`);continue;}
+        v=np.vlan;
+      }else{
+        v=cur.tag==null?1:cur.tag;
+        if(!allowedHas(np,v)){diag.push(`${nd.name} ${np.name} : le VLAN ${v} n'est PAS autorisé sur ce trunk (allowed : ${np.allowed}).`);continue;}
+      }
+      const key=nd.id+':'+v; if(seen.has(key)) continue; seen.add(key);
+      hop.note=`${nd.name} : trame reçue sur ${np.name} (${np.mode==='access'?'port d\'accès VLAN '+v:'trunk, VLAN '+v+(cur.tag==null?' natif':' via étiquette 802.1Q')})`;
+      hop.sw=nd.id;hop.vlan=v;
+      for(const p of nd.ifaces){
+        if(p.id===np.id||!p.up||!linkAt(nd,p.id)) continue;
+        let ot=null;
+        if(p.mode==='access'){if(p.vlan!==v) continue;} else {if(!allowedHas(p,v)) continue;ot=v===1?null:v;}
+        q.push({dev:nd,port:p,tag:ot,path:[...cur.path,Object.assign({},hop,{out:p.name,outMode:p.mode,outTag:ot})]});
+      }
+    }else{
+      let m=np;
+      if(cur.tag!=null){
+        m=nd.ifaces.find(i=>i.parent===np.id&&i.tag===cur.tag);
+        if(!m){diag.push(`${nd.name} ${np.name} : trame VLAN ${cur.tag} reçue mais aucune sous-interface ne correspond.`);continue;}
+      }else if(nd.ifaces.some(i=>i.parent===np.id)&&!validIp(np.ip)){
+        diag.push(`${nd.name} ${np.name} : trame NON étiquetée reçue sur une interface de trunk sans adresse IP.`);continue;
+      }
+      if(!ifUp(nd,m)){diag.push(`${nd.name} ${m.name} est désactivée.`);continue;}
+      if(target===null){found.push({hops:[...cur.path,hop],dest:{dev:nd,iface:m}});continue;}
+      if(m.ip===target){
+        hop.note=cur.tag!=null?`${nd.name} : étiquette 802.1Q VLAN ${cur.tag} → sous-interface ${m.name}`:'';
+        return {hops:[...cur.path,hop],dest:{dev:nd,iface:m}};
+      }
+      diag.push(`${nd.name} (${m.name}, ${m.ip||'sans IP'}) a reçu la requête ARP mais n'est pas ${target}.`);
+    }
+  }
+  if(target===null) return {found,diag};
+  const owner=S.devices.find(d=>d.ifaces.some(i=>i.ip===target));
+  if(owner) diag.push(`${owner.name} possède bien l'IP ${target}, mais elle n'est pas dans le même domaine de diffusion (VLAN / câblage).`);
+  return {error:true,diag};
+}
+
+/* ===================== 6. MOTEUR L3 + PARE-FEU ===================== */
+const ownerOf=(d,ip)=>(d.type==='cloud'&&d.aliases.some(a=>a.ip===ip))||d.ifaces.some(i=>i.ip===ip&&ifUp(d,i));
+function servicesOf(d,ip){
+  if(d.type==='cloud'){const a=d.aliases.find(x=>x.ip===ip);if(a) return a;}
+  return d;
+}
+function hostRoute(d,dst,pref){
+  const c=d.ifaces.filter(i=>ifUp(d,i)&&validIp(i.ip));
+  if(pref) c.sort((a,b)=>(b.ip===pref)-(a.ip===pref));
+  for(const i of c) if(inNet(dst,i.ip,i.prefix)) return {iface:i,nextHop:dst,kind:'direct'};
+  if(d.gw&&validIp(d.gw)) for(const i of c) if(inNet(d.gw,i.ip,i.prefix)) return {iface:i,nextHop:d.gw,kind:'gw'};
+  return null;
+}
+function fwRoute(fw,dst){
+  let best=null;const cons=fw.ifaces.filter(i=>ifUp(fw,i)&&validIp(i.ip));
+  for(const i of cons) if(inNet(dst,i.ip,i.prefix)&&(!best||i.prefix>best.len)) best={len:i.prefix,iface:i,nextHop:dst,kind:'connectée'};
+  for(const r of fw.fw.routes){
+    if(!r.en) continue; const [n,p]=String(r.dest).split('/'),len=p===undefined?32:parseInt(p,10);
+    if(!validIp(n)||isNaN(len)||!inNet(dst,n,len)) continue;
+    const via=cons.find(i=>inNet(r.via,i.ip,i.prefix)); if(!via) continue;
+    if(!best||len>best.len) best={len,iface:via,nextHop:r.via,kind:'statique',route:r};
+  }
+  return best;
+}
+/* --- ACL --- */
+function ruleMatch(r,c){
+  if(!r.en) return false;
+  if(r.sz!=='ANY'&&r.sz!==c.zin) return false;
+  if(r.dz!=='ANY'&&r.dz!==c.zout) return false;
+  if(!cidrMatch(c.src,r.sip)||!cidrMatch(c.dst,r.dip)) return false;
+  if(r.proto!=='any'&&r.proto!==c.proto) return false;
+  if(c.proto==='icmp'){if(!anyPort(r.sp)||!anyPort(r.dp)) return false;}
+  else if(!portMatch(r.sp,c.sport)||!portMatch(r.dp,c.dport)) return false;
+  if(r.fl==='established'&&!(c.proto==='tcp'&&c.flags!=='SYN')) return false;
+  if(r.fl==='syn'&&!(c.proto==='tcp'&&c.flags==='SYN')) return false;
+  return true;
+}
+function evalAcl(cfg,ctx){
+  for(let i=0;i<cfg.acl.length;i++) if(ruleMatch(cfg.acl[i],ctx)) return {rule:cfg.acl[i],idx:i};
+  return {rule:cfg.acl[cfg.acl.length-1],idx:cfg.acl.length-1};
+}
+/* --- conntrack --- */
+const tupEq=(a,b)=>a.src===b.src&&a.dst===b.dst&&a.sport===b.sport&&a.dport===b.dport;
+function findConn(cfg,p){
+  const t={src:p.src,dst:p.dst,sport:p.sport,dport:p.dport};
+  for(const c of cfg.conn){
+    if(c.proto!==p.proto) continue;
+    if(tupEq(c.orig,t)) return {c,dir:'orig'};
+    if(tupEq({src:c.xlat.dst,sport:c.xlat.dport,dst:c.xlat.src,dport:c.xlat.sport},t)) return {c,dir:'repl'};
+  }
+  return null;
+}
+function wipeConn(){S.devices.forEach(d=>{if(d.fw) d.fw.conn=[];});}
+
+/* Abandon d'un paquet : explication + effets visuels + log */
+async function dropAt(d,kind,title,body,logMsg){
+  flashDev(d,kind==='ips'?'fx-ips':'fx-drop');
+  boom(d.x,d.y,kind==='ips'?'#f97316':'#ef4444');
+  hidePkt();
+  syslog(kind==='ips'?'ips':'drop',d.name,logMsg||title.replace(/<[^>]+>/g,''));
+  await explain(kind==='ips'?'ips':'drop',title,body,900);
+}
+const logTuple=(p)=>`SRC=${p.src} DST=${p.dst} PROTO=${p.proto.toUpperCase()}${p.proto==='icmp'?'':` SPT=${p.sport} DPT=${p.dport}`}${p.flags?` FLAGS=${p.flags}`:''}`;
+
+/* Traitement d'un paquet arrivant sur un pare-feu/routeur : conntrack → DNAT → routage → ACL → IPS → SNAT */
+async function fwProcess(fw,inIf,pkt){
+  const cfg=fw.fw,zin=inIf.zone,orig={src:pkt.src,sport:pkt.sport,dst:pkt.dst,dport:pkt.dport};
+  flashDev(fw,'fx-l2');
+  await explain('info',`${B(fw.name)} reçoit le paquet`,
+    `Arrivée sur ${B(inIf.name)} (${esc(inIf.ip)}/${inIf.prefix}) → zone ${B(zin)}.<br>Paquet : <code>${esc(pStr(pkt))}${pkt.flags?' ['+esc(pkt.flags)+']':''}</code><br>Mode ${cfg.stateful?'<b class="text-emerald-400">STATEFUL</b> (mémoire des connexions)':'<b class="text-amber-300">STATELESS</b> (chaque paquet jugé seul)'} · IPS ${cfg.ips.enabled?'<b class="text-orange-400">ACTIF</b>':'inactif'}.`,550);
+
+  /* ① Table de connexions : ce paquet appartient-il à un flux connu ? */
+  const hit=findConn(cfg,pkt);let dnat=null;
+  if(hit){
+    const c=hit.c,was=pStr(pkt);c.ttl=cfg.timeout;
+    if(hit.dir==='repl'){
+      pkt.src=c.orig.dst;pkt.sport=c.orig.dport;pkt.dst=c.orig.src;pkt.dport=c.orig.sport;
+      if(c.natted){
+        flashDev(fw,'fx-nat');syslog('nat',fw.name,`UN-NAT ${was} → ${pStr(pkt)}`);
+        await explain('nat','Traduction inverse (dé-NAT)',`Ce paquet est la <b>réponse</b> d'un flux déjà traduit. Le pare-feu retrouve l'entrée dans sa table et remet les adresses d'origine :<br><code>${esc(was)}</code> devient <code>${esc(pStr(pkt))}</code>.<br><i>Sans cette table, la réponse ne saurait pas à quel poste interne elle est destinée.</i>`);
+      }else await explain('state','Réponse à un flux connu',`La table de connexions contient ce flux (<code>${esc(was)}</code> est le sens retour).`);
+    }else{
+      pkt.src=c.xlat.src;pkt.sport=c.xlat.sport;pkt.dst=c.xlat.dst;pkt.dport=c.xlat.dport;
+      await explain('state','Flux déjà connu',`Ce paquet appartient à une connexion déjà présente dans la table : les mêmes traductions sont réutilisées.`);
+    }
+  }else{
+    /* ② DNAT (redirection de port) : avant le routage */
+    for(const r of cfg.nat){
+      if(!r.en||r.type!=='DNAT') continue;
+      if(r.zone!=='ANY'&&r.zone!==zin) continue;
+      if(!cidrMatch(pkt.dst,r.match)||(r.proto!=='any'&&r.proto!==pkt.proto)||!portMatch(r.dport,pkt.dport)||!validIp(r.toIp)) continue;
+      const was=pStr(pkt);pkt.dst=r.toIp;if(r.toPort&&pkt.proto!=='icmp') pkt.dport=Number(r.toPort)||pkt.dport;dnat=r;
+      flashDev(fw,'fx-nat');syslog('nat',fw.name,`DNAT « ${r.name} » ${was} → ${pStr(pkt)}`);
+      await explain('nat','DNAT : redirection de port',`La règle « ${esc(r.name)} » publie un service interne. La destination est réécrite :<br><code>${esc(was)}</code> → <code>${esc(pStr(pkt))}</code>.<br>Le DNAT se fait <b>avant</b> le routage et l'ACL : l'ACL doit donc autoriser le trafic vers l'adresse <b>interne</b> (après traduction).`);
+      break;
+    }
+  }
+
+  /* ③ Le paquet est-il destiné au pare-feu lui-même ? */
+  const selfIf=fw.ifaces.find(i=>ifUp(fw,i)&&i.ip===pkt.dst);
+  if(selfIf){
+    const ctx={zin,zout:'FIREWALL',src:pkt.src,dst:pkt.dst,proto:pkt.proto,sport:pkt.sport,dport:pkt.dport,flags:pkt.flags};
+    const m=evalAcl(cfg,ctx);if(!DRY) m.rule.hits++;
+    if(m.rule.act!=='ALLOW'){
+      await dropAt(fw,'drop',`${B(fw.name)} : trafic vers le pare-feu refusé`,`Le paquet est destiné au pare-feu lui-même (zone spéciale <b>FIREWALL</b>). Règle n°${m.idx+1} « ${esc(m.rule.name)} » → <b class="text-red-400">${m.rule.act}</b>.<br>Par défaut, un bon pare-feu ne répond pas à tout le monde : ajoutez une règle « ANY → FIREWALL, ICMP » pour autoriser le ping.${pkt.dhcp?`<br><b>📡 Relais DHCP :</b> ceci est la réponse du serveur DHCP (UDP 67) adressée au <b>relais</b>, c'est-à-dire au pare-feu lui-même. Il faut une règle <code>${esc(zin)} → FIREWALL</code>, udp, port 67, ALLOW.`:''}`,`ACL ${m.rule.act} rule=${m.idx+1} TO-SELF IN=${inIf.name}(${zin}) ${logTuple(pkt)}`);
+      return {ok:false,reason:`refusé par la règle ${m.idx+1}`};
+    }
+    syslog('allow',fw.name,`ACL ALLOW rule=${m.idx+1} TO-SELF IN=${inIf.name}(${zin}) ${logTuple(pkt)}`);
+    await explain('ok','Trafic vers le pare-feu autorisé',`Règle n°${m.idx+1} « ${esc(m.rule.name)} » → ALLOW.`);
+    return {ok:true,self:true,selfIf};
+  }
+
+  /* ④ Routage */
+  const rt=fwRoute(fw,pkt.dst);
+  if(!rt){
+    await dropAt(fw,'drop',`${B(fw.name)} : aucune route vers ${esc(pkt.dst)}`,`La table de routage ne contient ni réseau connecté ni route statique pour <code>${esc(pkt.dst)}</code>. Le paquet est jeté (ICMP « Destination Unreachable »).<br>Ajoutez une route statique (onglet <b>Routage</b>) ou une route par défaut <code>0.0.0.0/0</code>.`,`ROUTE no-route DST=${pkt.dst}`);
+    return {ok:false,reason:'aucune route'};
+  }
+  const zout=rt.iface.zone;
+  await explain('info','Décision de routage',`Route ${rt.kind} → sortie par ${B(rt.iface.name)} (zone ${B(zout)})${rt.nextHop!==pkt.dst?`, prochain saut ${esc(rt.nextHop)}`:', destination directement connectée'}.<br>Le pare-feu connaît maintenant le couple de zones : <b>${esc(zin)} → ${esc(zout)}</b>, qui servira à choisir la règle.`,450);
+  if(--pkt.ttl<=0){
+    await dropAt(fw,'drop',`TTL expiré sur ${B(fw.name)}`,`Le TTL (durée de vie) a atteint 0 : le paquet tourne probablement en boucle (routes mal configurées). Il est détruit.`,`TTL exceeded ${logTuple(pkt)}`);
+    return {ok:false,reason:'TTL expiré'};
+  }
+
+  /* ⑤ ACL ou session connue */
+  const ctx={zin,zout,src:pkt.src,dst:pkt.dst,proto:pkt.proto,sport:pkt.sport,dport:pkt.dport,flags:pkt.flags};
+  let ruleNo=0;
+  if(hit&&hit.c.tracked&&cfg.stateful){
+    syslog('allow',fw.name,`STATE ALLOW (session ${hit.c.state}) IN=${inIf.name}(${zin}) OUT=${rt.iface.name}(${zout}) ${logTuple(pkt)}`);
+    await explain('ok','Autorisé par la table d\'états (STATEFUL)',`Le paquet correspond à une session que le pare-feu a <b>mémorisée</b> quand la connexion est sortie. Il passe <b>sans consulter l'ACL</b> : aucune règle « retour » n'est nécessaire.<br>La session est rafraîchie (expiration dans ${cfg.timeout}s d'inactivité).`);
+    if(hit.dir==='repl') hit.c.state=pkt.proto==='tcp'?'ESTABLISHED':'REPLIED';
+  }else{
+    const m=evalAcl(cfg,ctx);ruleNo=m.idx+1;if(!DRY){m.rule.hits++;cfg.lastHit=m.rule.id;if(ui.tab==='acl') renderCfg();}
+    const desc=`Règle n°${ruleNo} « ${esc(m.rule.name||'sans nom')} »`;
+    if(m.rule.act!=='ALLOW'){
+      let extra='';
+      if(pkt.isReply&&!cfg.stateful) extra=`<br><b>Piège du mode STATELESS :</b> ce paquet est la réponse légitime à une requête sortie juste avant, mais le pare-feu n'a <u>aucune mémoire</u> : il le juge comme un paquet neuf venant de l'extérieur. Pour que ça marche : passez en <b>Stateful</b>, ou ajoutez une règle ${esc(zin)} → ${esc(zout)} avec « Flags = established » (ou port source ${pkt.sport}).`;
+      else if(!cfg.stateful&&m.rule.locked) extra='<br>En stateless, il faut écrire <b>toutes</b> les règles, aller ET retour.';
+      else if(m.rule.locked) extra='<br><i>Principe « deny by default » : ce qui n\'est pas explicitement autorisé est interdit.</i>';
+      syslog('drop',fw.name,`ACL ${m.rule.act} rule=${ruleNo} IN=${inIf.name}(${zin}) OUT=${rt.iface.name}(${zout}) ${logTuple(pkt)}`);
+      await dropAt(fw,'drop',`Paquet ${m.rule.act==='REJECT'?'REJETÉ':'BLOQUÉ'} par ${B(fw.name)}`,
+        `${desc} (${esc(m.rule.sz)} → ${esc(m.rule.dz)}, ${esc(m.rule.proto)}${anyPort(m.rule.dp)?'':' port '+esc(m.rule.dp)}) → <b class="text-red-400">${m.rule.act}</b>.<br>Les règles sont lues de haut en bas, la <b>première qui correspond</b> s'applique.${m.rule.act==='REJECT'?'<br>REJECT renvoie un message d\'erreur à l\'émetteur (RST / ICMP), contrairement à DROP qui jette en silence.':''}${extra}`,
+        `ACL ${m.rule.act} rule=${ruleNo} IN=${inIf.name}(${zin}) OUT=${rt.iface.name}(${zout}) ${logTuple(pkt)}`);
+      return {ok:false,reason:`bloqué par la règle ${ruleNo} (${m.rule.act})`,rule:ruleNo};
+    }
+    syslog('allow',fw.name,`ACL ALLOW rule=${ruleNo} IN=${inIf.name}(${zin}) OUT=${rt.iface.name}(${zout}) ${logTuple(pkt)}`);
+    await explain('ok','Règle d\'ACL : autorisé',`${desc} (${esc(m.rule.sz)} → ${esc(m.rule.dz)}, ${esc(m.rule.proto)}${anyPort(m.rule.dp)?'':' port '+esc(m.rule.dp)}) → <b class="text-emerald-400">ALLOW</b>.`);
+    if(hit&&hit.dir==='repl') hit.c.state=pkt.proto==='tcp'?'ESTABLISHED':'REPLIED';
+  }
+
+  /* ⑥ IPS : inspection du contenu (couche 7) */
+  const ct=CONTENT[pkt.content]||CONTENT.normal;
+  if(ct.mal){
+    const tls=pkt.proto==='tcp'&&(TLS_PORTS.includes(pkt.dport)||TLS_PORTS.includes(pkt.sport));
+    if(!cfg.ips.enabled){
+      flashDev(fw,'fx-ips');
+      syslog('warn',fw.name,`IPS OFF : contenu malveillant non inspecté (${ct.name}) ${logTuple(pkt)}`);
+      await explain('warn','L\'IPS est désactivé : la charge malveillante passe',`Un pare-feu classique ne regarde que les <b>adresses et les ports</b> (couches 3-4). Ici le port est autorisé, donc le contenu (<i>${esc(ct.name)}</i>) traverse sans être vu.<br>Activez l'<b>IPS</b> pour inspecter les données.`,800);
+    }else if(tls&&!ct.behavior&&!cfg.ips.decrypt){
+      syslog('warn',fw.name,`IPS aveugle : trafic TLS non déchiffré ${logTuple(pkt)}`);
+      await explain('warn','Trafic chiffré : l\'IPS est aveugle',`Le port ${pkt.dport} transporte du <b>TLS</b>. Sans « déchiffrement TLS » (SSL inspection), l'IPS ne peut pas lire le contenu : l'attaque <i>${esc(ct.name)}</i> passe malgré l'IPS !<br>Activez le déchiffrement TLS dans l'onglet IPS.`,800);
+    }else if(!cfg.ips.sigs[ct.key]){
+      syslog('warn',fw.name,`IPS : signature ${ct.sid} désactivée ${logTuple(pkt)}`);
+      await explain('warn','Signature IPS désactivée',`La signature ${ct.sid} (${esc(ct.name)}) est désactivée dans l'onglet IPS : l'attaque n'est pas détectée.`,700);
+    }else{
+      if(!DRY) cfg.ips.hits[ct.key]=(cfg.ips.hits[ct.key]||0)+1;
+      await dropAt(fw,'ips',`ALERTE IPS : ${B(fw.name)} bloque une attaque`,
+        `Le port était autorisé (${ruleNo?'règle n°'+ruleNo:'session connue'}), mais l'inspection profonde (DPI) a reconnu la signature <b>${ct.sid}</b> : <i>${esc(ct.name)}</i>.<br>Le paquet est détruit et l'événement journalisé : <b class="text-orange-400">c'est la différence entre un filtre de ports et un IPS</b>.`,
+        `IPS ALERT sid=${ct.sid} "${ct.name}" ACTION=BLOCK IN=${inIf.name}(${zin}) ${logTuple(pkt)}`);
+      return {ok:false,reason:`bloqué par l'IPS (sid ${ct.sid})`,ips:true};
+    }
+  }else if(cfg.ips.enabled){
+    syslog('info',fw.name,`IPS : contenu sain ${logTuple(pkt)}`);
+    await explain('ips','IPS : contenu inspecté, rien d\'anormal','Aucune signature ne correspond : le paquet continue.',350);
+  }
+
+  /* ⑦ SNAT (masquerade / PAT) après décision */
+  let snat=null;
+  if(!hit){
+    for(const r of cfg.nat){
+      if(!r.en||r.type!=='SNAT') continue;
+      if(r.zone!=='ANY'&&r.zone!==zout) continue;
+      if(!cidrMatch(pkt.src,r.match)||(r.proto!=='any'&&r.proto!==pkt.proto)) continue;
+      snat=r;break;
+    }
+    if(snat){
+      const was=pStr(pkt);pkt.src=validIp(snat.toIp)?snat.toIp:rt.iface.ip;
+      if(pkt.proto!=='icmp') pkt.sport=40000+Math.floor(Math.random()*20000);
+      flashDev(fw,'fx-nat');syslog('nat',fw.name,`SNAT « ${snat.name} » ${was} → ${pStr(pkt)}`);
+      await explain('nat','SNAT / masquerade : l\'adresse privée est masquée',`La règle « ${esc(snat.name)} » remplace l'adresse source privée par celle de l'interface de sortie, et choisit un nouveau port source (PAT) :<br><code>${esc(was)}</code> → <code>${esc(pStr(pkt))}</code>.<br>Le pare-feu <b>note</b> la correspondance pour ramener la réponse au bon poste.`);
+    }
+  }
+  /* ⑧ Création de la session */
+  if(!hit&&!pkt.isReply){
+    const natted=!!(snat||dnat);
+    if(cfg.stateful||natted){
+      cfg.conn.push({id:uid('c'),proto:pkt.proto,orig,xlat:{src:pkt.src,sport:pkt.sport,dst:pkt.dst,dport:pkt.dport},zin,zout,tracked:cfg.stateful,natted,state:pkt.proto==='tcp'?'SYN_SENT':'NEW',ttl:cfg.timeout});
+      syslog('info',fw.name,`STATE NEW ${zin}->${zout} ${pkt.proto.toUpperCase()}/${pkt.dport||'-'} ${cfg.stateful?'(session suivie)':'(traduction NAT seule)'}`);
+      await explain('state',cfg.stateful?'Nouvelle session mémorisée (State Table)':'Traduction NAT mémorisée',
+        cfg.stateful?`Le pare-feu inscrit <b>${esc(zin)} → ${esc(zout)} : ${esc(pkt.proto.toUpperCase())}/${pkt.dport||'-'} | ACTIVE</b> dans sa table d'états. La <b>réponse</b> sera autorisée automatiquement, sans règle retour. Elle expire après ${cfg.timeout}s sans trafic.`
+                    :`Mode stateless : seule la <b>traduction NAT</b> est mémorisée (nécessaire pour le dé-NAT). Aucune session de filtrage : le retour sera jugé par l'ACL.`,500);
+    }
+  }
+  return {ok:true,route:rt};
+}
+
+/* Acheminement d'un paquet de proche en proche jusqu'à la destination */
+async function forward(pkt,cur,route){
+  for(let guard=0;guard<10;guard++){
+    if(!route){
+      route=cur.type==='firewall'?fwRoute(cur,pkt.dst):hostRoute(cur,pkt.dst,pkt.src==='auto'?null:pkt.src);
+      if(!route){
+        await dropAt(cur,'drop',`${B(cur.name)} : pas de route vers ${esc(pkt.dst)}`,
+          `${esc(pkt.dst)} n'est pas dans mon réseau et je n'ai ${cur.type==='firewall'?'aucune route':'aucune passerelle par défaut valide (la passerelle doit être dans mon sous-réseau)'}. Impossible d'envoyer le paquet.<br>Vérifiez l'adresse IP, le masque et la passerelle de ${esc(cur.name)}.${cur.ifaces.some(i=>i.dhcp&&!validIp(i.ip))?'<br><b>📡 Cet équipement est en DHCP et n\'a pas (ou plus) de bail</b> : sélectionnez-le et cliquez sur « Obtenir (DORA) ».':''}`,`no route to host ${pkt.dst}`);
+        return {delivered:false,reason:'aucune route / passerelle invalide',at:cur.name};
+      }
+      if(pkt.src==='auto'||(cur.type!=='firewall'&&cur.type!=='cloud'&&!ownerOf(cur,pkt.src))) pkt.src=route.iface.ip;
+      await explain('info',`${B(cur.name)} décide du chemin`,
+        cur.type==='firewall'?`Table de routage → route ${route.kind}, sortie ${B(route.iface.name)} vers ${esc(route.nextHop)}.`
+        :route.kind==='direct'?`Destination <code>${esc(pkt.dst)}</code> dans mon réseau ${esc(route.iface.ip)}/${route.iface.prefix} → <b>envoi direct</b> (je cherche son adresse MAC par ARP).`
+        :`Destination <code>${esc(pkt.dst)}</code> <b>hors de mon réseau</b> ${esc(route.iface.ip)}/${route.iface.prefix} → j'envoie à ma <b>passerelle par défaut</b> ${esc(route.nextHop)} (ARP du routeur).`,550);
+    }
+    /* Couche 2 : résolution ARP + commutation */
+    const path=l2Find(cur,route.iface,route.nextHop);
+    if(path.error){
+      await dropAt(cur,'drop',`ARP sans réponse : ${esc(route.nextHop)} injoignable depuis ${B(cur.name)}`,
+        `Impossible de joindre <code>${esc(route.nextHop)}</code> au niveau 2 :<ul class="list-disc ml-4">${[...new Set(path.diag)].map(x=>`<li>${esc(x)}</li>`).join('')||'<li>aucun équipement ne répond</li>'}</ul><i>Pistes : câblage, port « down », VLAN d'accès différent, VLAN non autorisé sur le trunk, sous-interface manquante, mauvaise IP/masque.</i>`,`ARP timeout who-has ${route.nextHop} from ${cur.name}`);
+      return {delivered:false,reason:'ARP / couche 2 : '+(path.diag[0]||'pas de réponse'),at:cur.name};
+    }
+    const lines=[`ARP : « Qui a ${esc(route.nextHop)} ? » diffusé depuis ${esc(route.iface.name)}${route.iface.tag?' (VLAN '+route.iface.tag+')':''}.`];
+    for(const h of path.hops){
+      if(h.sw) lines.push(`🔀 ${esc(h.note)} → ${h.outMode==='trunk'?`sortie trunk ${esc(h.out)} (${h.outTag?'étiquette 802.1Q VLAN '+h.outTag:'VLAN natif, sans étiquette'})`:`sortie port d'accès ${esc(h.out)} (étiquette retirée)`}.`);
+      else if(h.note) lines.push(esc(h.note)+'.');
+    }
+    if(path.hops.some(h=>h.sw)) lines.push('<i>Un switch ne diffuse qu\'à l\'intérieur du même VLAN : c\'est ce qui isole les réseaux.</i>');
+    lines.push(`${esc(path.dest.dev.name)} répond : « c'est moi, ${esc(route.nextHop)} » → le saut est résolu.`);
+    await explain('l2',`Couche 2 : ${B(cur.name)} → ${B(path.dest.dev.name)}`,lines.join('<br>'),550);
+    for(const h of path.hops){
+      await animateMove(dev(h.from),dev(h.to),pkt,h.tag?` [802.1Q ${h.tag}]`:h.vlan&&h.vlan!==1?` [V${h.vlan}]`:'',h.link);
+      if(h.sw) flashDev(dev(h.sw),'fx-l2');
+    }
+    const d=path.dest.dev,arrive=path.dest.iface;
+    if(d.type==='firewall'){
+      const r=await fwProcess(d,arrive,pkt);
+      if(!r.ok) return {delivered:false,reason:r.reason,at:d.name,ips:!!r.ips};
+      if(r.self) return await selfService(d,r.selfIf,pkt);
+      cur=d;route=r.route;
+      continue;
+    }
+    if(ownerOf(d,pkt.dst)) return await deliver(pkt,d,arrive);
+    if(d.type==='cloud'){
+      await dropAt(d,'drop',`Internet ne sait pas où envoyer ${esc(pkt.dst)}`,isPrivate(pkt.dst)?`<code>${esc(pkt.dst)}</code> est une adresse <b>privée (RFC 1918)</b> : elle n'est pas routable sur Internet. Il manquait un <b>NAT</b> pour traduire l'adresse source en adresse publique.`:`Aucun hôte distant ne porte l'adresse ${esc(pkt.dst)} (ajoutez-la dans la liste des hôtes de l'équipement Internet).`,`internet: unreachable ${pkt.dst}`);
+      return {delivered:false,reason:'adresse non routable / hôte inconnu',at:d.name};
+    }
+    await dropAt(d,'drop',`${B(d.name)} n'est pas la destination`,`${esc(d.name)} a reçu un paquet pour ${esc(pkt.dst)}, mais ce n'est ni son adresse ni celle d'un routeur : il l'ignore. Vérifiez la passerelle du poste source.`,`not for me ${pkt.dst}`);
+    return {delivered:false,reason:'reçu par un équipement qui ne route pas',at:d.name};
+  }
+  return {delivered:false,reason:'trop de sauts'};
+}
+
+/* Remise du paquet à un hôte + génération de la réponse */
+async function deliver(pkt,d,iface){
+  flashDev(d,'fx-ok');
+  const sv=servicesOf(d,pkt.dst),ct=CONTENT[pkt.content]||CONTENT.normal;
+  syslog('info',d.name,`RX ${pStr(pkt)}${pkt.flags?' ['+pkt.flags+']':''}`);
+  await explain('ok',`${B(d.name)} reçoit le paquet`,`<code>${esc(pStr(pkt))}</code> est arrivé à destination (${esc(pkt.dst)} = ${esc(iface.name)}).`,500);
+  if(pkt.dhcp) return {delivered:true,final:true,dhcpRx:true};   // message DHCP : traité par l'orchestrateur DHCP
+  if(ct.mal&&!pkt.isReply){
+    flashDev(d,'fx-drop');syslog('warn',d.name,`⚠ CHARGE MALVEILLANTE reçue : ${ct.name}`);
+    await explain('warn','Charge malveillante reçue !',`${esc(d.name)} a reçu <i>${esc(ct.name)}</i>. Aucun filtre ne l'a arrêtée : la machine est potentiellement compromise.`,800);
+  }
+  if(pkt.isReply){
+    const refused=pkt.flags==='RST';
+    await explain(refused?'warn':'done',refused?`${B(d.name)} : connexion refusée (RST)`:`${B(d.name)} : réponse reçue`,
+      refused?'Le port visé est fermé côté serveur : il a répondu RST. Le pare-feu a bien laissé passer, c\'est le <b>service</b> qui n\'écoute pas.'
+             :pkt.proto==='tcp'?'Le SYN-ACK est revenu : le début de connexion TCP (handshake) a réussi ✔':pkt.proto==='icmp'?'Echo reply reçu : le ping fonctionne ✔':'La réponse UDP est revenue ✔',500);
+    return {delivered:true,final:true,refused};
+  }
+  if(!pkt.auto){await explain('info','Pas de réponse automatique','L\'option « réponse automatique » est désactivée : l\'échange s\'arrête ici.',300);return {delivered:true,replied:null,refused:false};}
+  let reply=null;
+  const mk=(flags)=>({src:pkt.dst,dst:pkt.src,proto:pkt.proto,sport:pkt.dport,dport:pkt.sport,flags,content:'normal',ttl:64,isReply:true,auto:false});
+  if(pkt.proto==='icmp'){
+    if(pkt.flags==='ECHO'&&sv.ping) reply=mk('ECHO-REPLY');
+    else await explain('info',`${B(d.name)} ne répond pas au ping`,'Les réponses ICMP sont désactivées sur cet équipement : le ping reste sans réponse (timeout).',400);
+  }else if(pkt.proto==='tcp'){
+    if(pkt.flags==='SYN'){
+      if(portMatch(sv.tcp||'',pkt.dport)&&!anyPort(sv.tcp||'')){reply=mk('SYN-ACK');await explain('info',`${B(d.name)} : service ${svcName(pkt.dport)} ouvert`,'Un service écoute sur ce port : le serveur répond <b>SYN-ACK</b> (2ᵉ temps du handshake TCP).',450);}
+      else{reply=mk('RST');await explain('info',`${B(d.name)} : port ${pkt.dport} fermé`,'Aucun service n\'écoute : le système répond <b>RST</b> (connexion refusée).',450);}
+    }else await explain('info','Segment hors session','Ce segment (flags '+esc(pkt.flags)+') ne correspond à aucune connexion TCP ouverte : l\'hôte l\'ignore ou répond RST. Aucune réponse simulée.',450);
+  }else if(pkt.proto==='udp'){
+    if(!anyPort(sv.udp||'')&&portMatch(sv.udp||'',pkt.dport)) reply=mk('');
+    else await explain('info',`${B(d.name)} : port UDP ${pkt.dport} fermé`,'Aucun service UDP : un vrai système renverrait « ICMP port unreachable » (non simulé).',400);
+  }
+  if(!reply) return {delivered:true,replied:false,refused:false};
+  await explain('info','La réponse repart',`${esc(d.name)} renvoie <code>${esc(pStr(reply))}${reply.flags?' ['+reply.flags+']':''}</code> : on inverse sources et destinations. <b>Le trajet retour traverse de nouveau le pare-feu !</b>`,500);
+  const rr=await forward(reply,d);
+  return {delivered:true,replied:!!(rr.delivered&&rr.final)&&!rr.refused,refused:!!rr.refused,reasonBack:rr.reason,atBack:rr.at};
+}
+/* Service du pare-feu lui-même (ping de l'interface) */
+async function selfService(fw,selfIf,pkt){
+  flashDev(fw,'fx-ok');
+  if(pkt.dhcp) return {delivered:true,final:true,dhcpRx:true};
+  if(pkt.proto==='icmp'&&pkt.flags==='ECHO'&&pkt.auto){
+    const reply={src:selfIf.ip,dst:pkt.src,proto:'icmp',sport:0,dport:0,flags:'ECHO-REPLY',content:'normal',ttl:64,isReply:true,auto:false};
+    await explain('info',`${B(fw.name)} répond au ping`,`Le pare-feu génère lui-même la réponse (trafic sortant du pare-feu : non filtré par l'ACL).`,450);
+    const rr=await forward(reply,fw);
+    return {delivered:true,replied:!!(rr.delivered&&rr.final),refused:false};
+  }
+  await explain('info',`${B(fw.name)} : aucun service`,`Le pare-feu n'expose aucun service sur ce port (hors ICMP).`,350);
+  return {delivered:true,replied:false,refused:false};
+}
+
+/* ===================== 6b. DHCP : serveur, relais, client (DORA) ===================== */
+const int2ip=n=>[(n>>>24)&255,(n>>>16)&255,(n>>>8)&255,n&255].join('.');
+const lc=x=>String(x||'').toLowerCase();
+/* Pool du serveur couvrant le réseau « linkIp » (IP de l'interface qui reçoit, ou giaddr si la demande vient d'un relais) */
+const dhcpPoolFor=(srv,linkIp)=>srv.dhcp.pools.find(p=>p.en!==false&&validIp(p.start)&&validIp(p.end)&&inNet(linkIp,p.start,p.prefix));
+/* Choix de l'adresse : réservation MAC > bail existant > adresse demandée > première libre. Évite les IP fixes des autres équipements. */
+function dhcpAlloc(srv,pool,mac,reqIp){
+  const D=srv.dhcp,m=lc(mac),used=new Set();
+  S.devices.forEach(x=>x.ifaces.forEach(i=>{if(validIp(i.ip)&&!i.dhcp) used.add(i.ip);}));
+  D.leases.forEach(l=>{if(lc(l.mac)!==m) used.add(l.ip);});
+  D.reservations.forEach(r=>{if(lc(r.mac)!==m&&validIp(r.ip)) used.add(r.ip);});
+  String(pool.excl||'').split(',').map(x=>x.trim()).filter(x=>validIp(x)).forEach(x=>used.add(x));
+  if(validIp(pool.gw)) used.add(pool.gw);
+  const rs=D.reservations.find(r=>lc(r.mac)===m&&validIp(r.ip));
+  if(rs&&!used.has(rs.ip)) return {ip:rs.ip,why:'réservation liée à son adresse MAC'};
+  const ex=D.leases.find(l=>lc(l.mac)===m&&!used.has(l.ip)&&inNet(l.ip,pool.start,pool.prefix));
+  if(ex) return {ip:ex.ip,why:'il possède déjà un bail : même adresse'};
+  const a=ip2int(pool.start),b=ip2int(pool.end);
+  if(reqIp&&validIp(reqIp)){const r=ip2int(reqIp);if(r>=a&&r<=b&&!used.has(reqIp)&&inNet(reqIp,pool.start,pool.prefix)) return {ip:reqIp,why:'adresse demandée par le client, libre'};}
+  for(let x=a,n=0;x<=b&&n<70000;x++,n++){const ip=int2ip(x);if(!used.has(ip)&&inNet(ip,pool.start,pool.prefix)) return {ip,why:'première adresse libre du pool'};}
+  return {ip:null,why:'pool épuisé'};
+}
+function dhcpServe(off,ci,reqIp){
+  const link=off.kind==='relay'?off.giaddr:off.srvIface.ip,pool=dhcpPoolFor(off.srvDev,link);
+  if(!pool) return {err:`aucun pool actif ne couvre le réseau ${link}`};
+  const al=dhcpAlloc(off.srvDev,pool,ci.mac,reqIp);
+  if(!al.ip) return {err:`le pool « ${pool.name} » est épuisé : plus aucune adresse libre`,pool};
+  return {pool,al};
+}
+function dhcpCommit(off,pool,cl,ci,ip){
+  const srv=off.srvDev;
+  if(ci.lease&&ci.lease.srv!==srv.id){const old=dev(ci.lease.srv);if(old&&old.dhcp) old.dhcp.leases=old.dhcp.leases.filter(l=>lc(l.mac)!==lc(ci.mac));}
+  srv.dhcp.leases=srv.dhcp.leases.filter(l=>lc(l.mac)!==lc(ci.mac));
+  srv.dhcp.leases.push({ip,mac:ci.mac,host:cl.name,t:pool.lease,total:pool.lease,pool:pool.name});
+  ci.dhcp=true;ci.ip=ip;ci.prefix=pool.prefix;if(validIp(pool.gw)) cl.gw=pool.gw;cl.dns=pool.dns||'';
+  ci.lease={srv:srv.id,srvIp:off.srvIface.ip,t:pool.lease,total:pool.lease,pool:pool.name,renewed:false};
+}
+/* Le client n'a plus d'adresse : bail supprimé des deux côtés, et passerelle/DNS reçus par DHCP effacés */
+function dhcpUnbind(cl,ci){
+  dropClientLease(cl,ci);ci.ip='';
+  if(cl.ifaces.every(i=>!validIp(i.ip))){cl.gw='';cl.dns='';}
+}
+/* Efface le bail d'un client (côté client ET côté serveur) sans animation */
+function dropClientLease(d,i){
+  if(i.lease){const sv=dev(i.lease.srv);if(sv&&sv.dhcp) sv.dhcp.leases=sv.dhcp.leases.filter(l=>lc(l.mac)!==lc(i.mac));}
+  i.lease=null;
+}
+/* Qui répond à un broadcast émis par le client ? serveurs locaux (même VLAN) et relais DHCP des routeurs */
+function dhcpResponders(cl,ci){
+  const w=l2Find(cl,ci,null);
+  if(w.error) return {error:true,diag:w.diag};
+  const out=[],seen=new Set();
+  for(const f of w.found){
+    const d=f.dest.dev,m=f.dest.iface,k=d.id+':'+m.id;
+    if(seen.has(k)||d.id===cl.id) continue;seen.add(k);
+    const local=(d.type==='server'||d.type==='firewall')&&d.dhcp&&d.dhcp.enabled&&validIp(m.ip)&&dhcpPoolFor(d,m.ip);
+    if(local) out.push({kind:'local',dev:d,iface:m,path:f.hops});
+    else if(d.type==='firewall'&&validIp(m.relay)&&validIp(m.ip)) out.push({kind:'relay',dev:d,iface:m,path:f.hops,helper:m.relay});
+  }
+  return {found:out,diag:w.diag};
+}
+/* Un message DHCP (animation L2 ; pour un relais, la partie routée passe par le VRAI moteur L3 + ACL) */
+async function dhcpLeg(cl,off,type,up){
+  const r=off.r,H=r.path,hops=up?H:[...H].reverse();
+  const ap={proto:'udp',dport:up?67:68,flags:'',content:'normal',isReply:!up};
+  /* DHCP snooping : une réponse du serveur ne doit entrer dans un switch que par un port « fiable » */
+  const k=up?-1:H.findIndex(h=>{if(!h.sw) return false;const sw=dev(h.sw);if(!sw||!sw.snoop) return false;const p=sw.ifaces.find(x=>x.name===h.out);return !!p&&!p.trust;});
+  const l2=async()=>{
+    if(k>=0){
+      for(let j=H.length-1;j>k;j--) await animateMove(dev(H[j].to),dev(H[j].from),ap,' '+type,H[j].link);
+      const sw=dev(H[k].sw);
+      await dropAt(sw,'drop',`DHCP snooping : ${esc(type)} bloqué par ${B(sw.name)}`,`Le message <b>${esc(type)}</b> d'un serveur DHCP entre dans le switch par le port <b>${esc(H[k].out)}</b>, qui n'est pas « fiable » (<i>trusted</i>). Seuls les ports menant au vrai serveur (ou à un relais) doivent l'être : tout le reste est bloqué pour empêcher un <b>faux serveur DHCP</b> d'imposer sa passerelle ou son DNS.<br><i>Si ce serveur est légitime, cochez « Port fiable » sur ce port.</i>`,`DHCP SNOOPING drop ${type} port=${sw.name}/${H[k].out}`);
+      return false;
+    }
+    for(const h of hops) await animateMove(dev(up?h.from:h.to),dev(up?h.to:h.from),ap,' '+type,h.link);
+    return true;
+  };
+  if(r.kind==='local'){const ok=await l2();return ok?{ok:true}:{ok:false,snoop:true,fr:{reason:'DHCP snooping : port non fiable'}};}
+  if(up){
+    await l2();
+    const q={src:off.giaddr,dst:r.helper,proto:'udp',sport:67,dport:67,flags:'',content:'normal',ttl:64,isReply:false,auto:false,dhcp:{type,giaddr:off.giaddr}};
+    const fr=await forward(q,r.dev);return {ok:!!fr.delivered,fr};
+  }
+  const q={src:off.srvIface.ip,dst:off.giaddr,proto:'udp',sport:67,dport:67,flags:'',content:'normal',ttl:64,isReply:true,auto:false,dhcp:{type,giaddr:off.giaddr}};
+  const fr=await forward(q,off.srvDev);
+  if(!fr.delivered) return {ok:false,fr};
+  const ok=await l2();return ok?{ok:true,fr}:{ok:false,snoop:true,fr:{reason:'DHCP snooping : port non fiable'}};
+}
+const dhcpIfaceOf=(d,ip)=>d&&d.ifaces.find(i=>i.ip===ip&&ifUp(d,i));
+async function runDhcp(spec){
+  const cl=dev(spec.devId),ci=cl&&ifc(cl,spec.ifId);
+  if(!cl||!ci) throw new Error('Client DHCP introuvable');
+  const mode=spec.mode||'obtain',commit=spec.commit!==false,res={ok:false,ip:null,reason:''};
+  try{
+    if(!DRY){
+      clearExplain();syslog('info',cl.name,`DHCP ${mode.toUpperCase()} sur ${ci.name} MAC=${ci.mac}`);
+      explainStatic('info',`DHCP : ${B(cl.name)} (${esc(ci.name)})`,mode==='release'?'Le client rend son adresse au serveur (DHCPRELEASE).':mode==='renew'?'Le client demande à prolonger son bail (renouvellement).':`Le client n'a pas d'adresse IP : il va suivre les 4 étapes <b>DORA</b> — <b>D</b>iscover, <b>O</b>ffer, <b>R</b>equest, <b>A</b>cknowledge.`);
+      await tick(400);
+    }
+    if(mode==='release') await dhcpRelease(cl,ci,res,commit);
+    else await dhcpDora(cl,ci,mode,res,commit);
+  }catch(e){
+    if(e.message==='abort'){hidePkt();explainStatic('warn','Simulation interrompue','');res.reason='interrompu';return res;}
+    throw e;
+  }finally{ if(!DRY){hidePkt();renderAll();} }
+  if(!DRY){
+    stats.sent++;if(res.ok) stats.ok++;else stats.blocked++;renderStats();
+    if(res.ok&&mode==='release') toast('Bail libéré','ok');
+    else if(res.ok){explainStatic('done',`Résultat : ${B(cl.name)} a l'adresse ${esc(res.ip)}`,`Obtenue auprès de ${esc(res.server)}. Les PC en DHCP peuvent maintenant être utilisés dans le générateur de trafic.`);toast(`DHCP : ${cl.name} → ${res.ip}`,'ok');}
+    else if(res.reason!=='interrompu'){explainStatic('drop','Résultat : aucune adresse obtenue',esc(res.reason||''));toast('DHCP échoué : '+(res.reason||''),'err');}
+  }
+  return res;
+}
+async function dhcpRelease(cl,ci,res,commit){
+  const L=ci.lease;
+  if(!L){await explain('info','Aucun bail à libérer',`${B(cl.name)} n'a pas de bail actif sur ${esc(ci.name)}.`,300);res.reason='aucun bail';return;}
+  const sv=dev(L.srv);
+  await explain('info','DHCPRELEASE (unicast)',`${B(cl.name)} envoie un message <b>DHCPRELEASE</b> à ${esc(sv?sv.name:'son serveur')} : « je n'ai plus besoin de ${esc(ci.ip)} ». Le serveur remet l'adresse dans son pool ; le client n'a <b>plus d'adresse IP</b>.`,600);
+  if(commit) dhcpUnbind(cl,ci);
+  syslog('info',cl.name,`DHCP RELEASE ${ci.name}`);res.ok=true;
+}
+async function dhcpDora(cl,ci,mode,res,commit){
+  const L=ci.lease,renew=mode==='renew'&&!!L;
+  if(mode==='renew'&&!renew) await explain('warn','Pas de bail à renouveler',`${B(cl.name)} n'a aucun bail sur ${esc(ci.name)} : négociation complète (DORA) à la place.`,450);
+  const rs=dhcpResponders(cl,ci);
+  if(rs.error){
+    await dropAt(cl,'drop',`DHCP impossible : couche 2 de ${B(cl.name)}`,`Le DHCPDISCOVER est un <b>broadcast</b> : il ne part que si le lien fonctionne.<ul class="list-disc ml-4">${[...new Set(rs.diag)].map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`,`DHCP no-link ${cl.name}`);
+    res.reason='couche 2 : '+(rs.diag[0]||'pas de lien');return;
+  }
+  let list=rs.found;
+  if(renew) list=list.filter(r=>r.kind==='relay'?r.helper===L.srvIp:r.dev.id===L.srv);
+  if(!renew) await explain('info','① DHCPDISCOVER – « y a-t-il un serveur DHCP ? »',`${B(cl.name)} ne connaît encore ni son IP ni celle du serveur : il émet un <b>broadcast</b> <code>UDP 0.0.0.0:68 → 255.255.255.255:67</code> (sa MAC : <code>${esc(ci.mac)}</code>). Tous les équipements du <b>même VLAN</b> le reçoivent ; un routeur ne le laisse <u>pas</u> passer tel quel.`,500);
+  else await explain('info','DHCPREQUEST – demande de renouvellement',`${B(cl.name)} redemande son adresse <code>${esc(ci.ip)}</code> au serveur qui la lui a prêtée.`,400);
+  if(!list.length){
+    await explain('warn','Aucun serveur DHCP ne répond',`<ul class="list-disc ml-4"><li>Un serveur DHCP <b>actif</b> doit se trouver dans le <b>même VLAN</b> (le broadcast ne traverse pas un routeur) ;</li><li>ou bien un routeur/pare-feu du réseau doit porter un <b>relais DHCP</b> (champ « relais » de son interface) ;</li><li>le serveur doit avoir un <b>pool</b> qui couvre ce réseau.</li></ul>${rs.diag.length?'Diagnostic L2 : '+[...new Set(rs.diag)].map(esc).join(' · ')+'<br>':''}<i>Sans réponse, un vrai PC s'attribue une adresse APIPA 169.254.x.x (non routable) ; ici l'interface reste sans IP.</i>`,800);
+    syslog('warn',cl.name,'DHCP : aucune réponse (timeout)');res.reason='aucun serveur DHCP ne répond';return;
+  }
+  const offers=[];
+  for(const r of list){
+    const off={r,kind:r.kind,srvDev:null,srvIface:null,giaddr:r.kind==='relay'?r.iface.ip:null};
+    if(r.kind==='local'){off.srvDev=r.dev;off.srvIface=r.iface;}
+    else{
+      await explain('info',`🔁 ${B(r.dev.name)} : agent de relais DHCP`,`Un routeur ne propage pas les broadcasts. L'interface ${esc(r.iface.name)} porte un « relais DHCP » vers <code>${esc(r.helper)}</code> : ${esc(r.dev.name)} <b>retransmet</b> la demande en <b>unicast</b> (UDP 67) vers le serveur en y écrivant <code>giaddr=${esc(off.giaddr)}</code> (« la demande vient du réseau de cette interface »). Ce paquet traverse le vrai moteur de routage.`,550);
+      if(renew){off.srvDev=dev(L.srv);off.srvIface=dhcpIfaceOf(off.srvDev,L.srvIp);}
+    }
+    const up=await dhcpLeg(cl,off,renew?'REQUEST':'DISCOVER',true);
+    if(!up.ok){await explain('warn','La demande n\'atteint pas le serveur',esc((up.fr&&up.fr.reason)||'échec'),450);res.reason='demande bloquée : '+((up.fr&&up.fr.reason)||'');continue;}
+    if(r.kind==='relay'&&!off.srvDev){off.srvDev=S.devices.find(x=>x.id!==r.dev.id&&dhcpIfaceOf(x,r.helper));off.srvIface=dhcpIfaceOf(off.srvDev,r.helper);}
+    if(!off.srvDev||!off.srvIface||!off.srvDev.dhcp||!off.srvDev.dhcp.enabled){
+      await explain('warn','Le destinataire ne fournit pas de DHCP',`${esc(r.helper||'?')} a bien reçu le paquet UDP 67, mais <b>aucun service DHCP actif</b> n'y écoute (activez le serveur DHCP dans l'inspecteur de ce serveur).`,500);res.reason='le serveur DHCP est inactif';continue;}
+    const sv=dhcpServe(off,ci,renew?ci.ip:'');
+    if(sv.err){await explain('warn',`${B(off.srvDev.name)} ne peut pas servir ce client`,esc(sv.err),600);syslog('warn',off.srvDev.name,'DHCP '+sv.err);res.reason=sv.err;continue;}
+    if(renew&&sv.al.ip!==ci.ip){
+      await dropAt(off.srvDev,'drop','DHCPNAK – renouvellement refusé',`Le serveur ne peut plus accorder <code>${esc(ci.ip)}</code> (pool modifié, adresse réservée ou déjà prise). Le client perd son adresse et devra refaire un DORA complet.`,`DHCP NAK ${ci.ip} ${ci.mac}`);
+      if(commit) dhcpUnbind(cl,ci);res.reason='DHCPNAK';return;
+    }
+    const dn=await dhcpLeg(cl,off,renew?'ACK':'OFFER',false);
+    if(!dn.ok&&dn.snoop){res.reason='DHCP snooping : réponse de '+off.srvDev.name+' bloquée par un port non fiable';continue;}
+    if(!dn.ok){
+      await explain('warn','La réponse du serveur n\'arrive pas au client',`${esc((dn.fr&&dn.fr.reason)||'échec')}<br><i>Le serveur a bien reçu la demande et a répondu, mais la réponse a été arrêtée en chemin : regardez le journal des règles du pare-feu.</i>`,500);
+      res.reason='réponse bloquée : '+((dn.fr&&dn.fr.reason)||'');continue;
+    }
+    offers.push({off,pool:sv.pool,al:sv.al});
+    if(!renew) await explain('ok',`② DHCPOFFER de ${B(off.srvDev.name)}`,`Le serveur choisit l'adresse <code>${esc(sv.al.ip)}/${sv.pool.prefix}</code> dans le pool « ${esc(sv.pool.name)} » (${esc(sv.al.why)}) et la <b>propose</b> avec : passerelle <code>${esc(sv.pool.gw||'—')}</code>, DNS <code>${esc(sv.pool.dns||'—')}</code>, bail <b>${sv.pool.lease}s</b>.${off.kind==='relay'?'<br>La réponse est renvoyée au relais (<code>giaddr</code>), qui la livre au client sur son réseau.':''}`,500);
+    if(renew) break;
+  }
+  if(!offers.length){
+    await explain('warn','Aucune offre reçue',`Des équipements ont reçu le broadcast mais aucune offre n'est revenue au client. <i>Comme sans serveur, le client reste sans IP.</i>`,500);
+    res.reason=res.reason||'aucune offre reçue';return;
+  }
+  let best=offers[0];
+  if(!renew){
+    if(offers.length>1) await explain('warn','Plusieurs offres reçues',`<ul class="list-disc ml-4">${offers.map(o=>`<li>${esc(o.off.srvDev.name)} : <code>${esc(o.al.ip)}</code>, passerelle <code>${esc(o.pool.gw||'—')}</code>, DNS <code>${esc(o.pool.dns||'—')}</code></li>`).join('')}</ul>Le client prend la <b>première</b> offre reçue (${esc(best.off.srvDev.name)}) <u>sans vérifier qui l'envoie</u>. Un faux serveur peut ainsi imposer sa passerelle (attaque « homme du milieu »). Parade : <b>DHCP snooping</b> sur le switch.`,700);
+    await explain('info',`③ DHCPREQUEST – « j'accepte l'offre de ${esc(best.off.srvDev.name)} »`,`Le client confirme par un <b>broadcast</b> en citant le serveur choisi : les autres serveurs savent ainsi qu'ils peuvent reprendre leur offre.`,450);
+    const up2=await dhcpLeg(cl,best.off,'REQUEST',true);
+    if(!up2.ok){res.reason='REQUEST bloqué : '+((up2.fr&&up2.fr.reason)||'');await explain('warn','La confirmation n\'arrive pas au serveur',esc(res.reason),400);return;}
+    const sv2=dhcpServe(best.off,ci,best.al.ip);
+    if(sv2.err||sv2.al.ip!==best.al.ip){res.reason='DHCPNAK';await dropAt(best.off.srvDev,'drop','DHCPNAK',`L'adresse proposée n'est plus disponible : le serveur refuse. Le client recommencera.`,`DHCP NAK ${best.al.ip}`);return;}
+    const dn2=await dhcpLeg(cl,best.off,'ACK',false);
+    if(!dn2.ok){res.reason='ACK bloqué : '+((dn2.fr&&dn2.fr.reason)||'');await explain('warn','Le DHCPACK n\'arrive pas',esc(res.reason),400);return;}
+  }
+  const {off,pool,al}=best;
+  if(commit) dhcpCommit(off,pool,cl,ci,al.ip);
+  syslog('allow',off.srvDev.name,`DHCP ACK ${al.ip} → ${ci.mac} (${cl.name}) bail=${pool.lease}s pool=${pool.name}${off.kind==='relay'?' via relais giaddr='+off.giaddr:''}`);
+  syslog('info',cl.name,`DHCP BOUND ${al.ip}/${pool.prefix} gw=${pool.gw||'-'} dns=${pool.dns||'-'}`);
+  await explain('done',`④ DHCPACK ✔ ${B(cl.name)} est configuré`,`Le serveur <b>valide</b> et enregistre un bail de <b>${pool.lease}s</b>. Le client applique : IP <code>${esc(al.ip)}/${pool.prefix}</code>, passerelle <code>${esc(pool.gw||'—')}</code>, DNS <code>${esc(pool.dns||'—')}</code> (puis vérifie par un ARP gratuit que personne d'autre n'a cette IP). À mi-bail (T1) il tentera de se renouveler tout seul ; sans renouvellement, l'adresse disparaît à l'expiration.`,600);
+  res.ok=true;res.ip=al.ip;res.server=off.srvDev.name;res.gw=pool.gw;
+}
+/* Sonde DHCP silencieuse (défis) : ne modifie rien */
+function dhcpProbe(from,ifName){
+  const run=async()=>{
+    if(sim.busy) throw new Error('simulation en cours');
+    const d=byName(from);if(!d) throw new Error(`équipement « ${from} » introuvable`);
+    const ci=ifName?d.ifaces.find(i=>i.name===ifName):(d.ifaces.find(i=>i.dhcp)||d.ifaces[0]);
+    if(!ci) throw new Error('aucune interface');
+    const saved=S.devices.filter(x=>x.fw).map(x=>[x,JSON.stringify(x.fw.conn)]);
+    const was=DRY;DRY=true;wipeConn();
+    try{return await runDhcp({devId:d.id,ifId:ci.id,mode:'obtain',commit:false});}
+    finally{saved.forEach(([x,j])=>{x.fw.conn=JSON.parse(j);});DRY=was;}
+  };
+  const p=probeChain.then(run,run);probeChain=p.catch(()=>{});return p;
+}
+/* Horloge des baux (appelée toutes les 250 ms quand aucun paquet n'est animé) */
+let dhcpDirty=false;
+function dhcpTick(){
+  S.devices.forEach(d=>{
+    if(d.dhcp) d.dhcp.leases=d.dhcp.leases.filter(l=>{l.t-=0.25;if(l.t>0) return true;syslog('info',d.name,`DHCP LEASE EXPIRED ${l.ip} mac=${l.mac} (${l.host})`);dhcpDirty=true;return false;});
+    d.ifaces.forEach(i=>{
+      const L=i.lease;if(!L) return;
+      L.t-=0.25;
+      if(!L.renewed&&L.t<=L.total/2&&L.t>0){
+        L.renewed=true;
+        const sv=dev(L.srv),bl=sv&&sv.dhcp&&sv.dhcp.enabled&&sv.dhcp.leases.find(x=>lc(x.mac)===lc(i.mac));
+        if(bl){bl.t=bl.total;L.t=L.total;L.renewed=false;syslog('info',d.name,`DHCP RENEW (T1 = 50% du bail) ${i.ip} auprès de ${sv.name} : bail prolongé de ${L.total}s`);}
+        else syslog('warn',d.name,`DHCP T1 : le serveur ne répond plus, le bail va expirer (${Math.ceil(L.t)}s)`);
+      }
+      if(L.t<=0){
+        syslog('warn',d.name,`DHCP bail expiré : ${i.ip} retiré de ${i.name}`);
+        explain('state','Bail DHCP expiré',`${B(d.name)} n'a pas pu renouveler son bail : l'adresse <code>${esc(i.ip)}</code> est retirée de ${esc(i.name)}. Le poste n'a plus d'IP tant qu'il n'obtient pas de nouveau bail.`,0);
+        dhcpUnbind(d,i);dhcpDirty=true;
+      }
+    });
+  });
+  document.querySelectorAll('[data-lt]').forEach(e=>{
+    const a=e.dataset.lt.split(':'),dv=dev(a[1]),x=a.slice(2).join(':');let t=null;
+    if(dv){if(a[0]==='c'){const i=ifc(dv,x);t=i&&i.lease?i.lease.t:null;}else{const l=dv.dhcp&&dv.dhcp.leases.find(q=>q.mac===x);t=l?l.t:null;}}
+    if(t!==null) e.textContent=Math.max(0,Math.ceil(t));
+  });
+  if(dhcpDirty&&!/^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement||{}).tagName||'')){dhcpDirty=false;renderAll();}
+}
+
+/* ===================== 7. GÉNÉRATION DE TRAFIC ===================== */
+async function runPacket(spec){
+  const d=dev(spec.devId); if(!d) throw new Error('Équipement source introuvable');
+  const proto=spec.proto;
+  const pkt={src:spec.srcIp||'auto',dst:spec.dst,proto,sport:proto==='icmp'?0:(spec.sport||ephemeral()),dport:proto==='icmp'?0:Number(spec.dport)||0,
+    flags:proto==='tcp'?(spec.flags||'SYN'):(proto==='icmp'?'ECHO':''),content:spec.content||'normal',ttl:64,isReply:!!spec.isReply,auto:spec.auto!==false};
+  if(!DRY){
+    clearExplain();
+    syslog('info',d.name,`TX ${proto.toUpperCase()} → ${pkt.dst}${pkt.dport?':'+pkt.dport:''}${pkt.flags?' ['+pkt.flags+']':''} content=${pkt.content}`);
+    explainStatic('info',`Nouveau paquet depuis ${B(d.name)}`,`<code>${esc(proto.toUpperCase())}</code> vers <code>${esc(pkt.dst)}${pkt.dport?':'+pkt.dport+' ('+esc(PORTS[pkt.dport]||'?')+')':''}</code>${pkt.flags&&proto==='tcp'?' – flag <b>'+pkt.flags+'</b>':''} · contenu : <b>${esc(CONTENT[pkt.content].label)}</b>${pkt.isReply?'<br><i>Réponse isolée, sans requête préalable : un attaquant peut en forger de pareilles.</i>':''}`);
+    await tick(450);
+  }
+  let res;
+  try{ res=await forward(pkt,d); }
+  catch(e){ if(e.message==='abort'){hidePkt();explainStatic('warn','Simulation interrompue','');return {delivered:false,reason:'interrompu'};} throw e; }
+  if(!DRY){
+    hidePkt();updateStats(res);
+    if(res.delivered&&res.replied){explainStatic('done','Résultat : échange réussi ✔','La requête est arrivée <b>et</b> la réponse est revenue à l\'émetteur.');toast('Échange réussi','ok');}
+    else if(res.delivered&&res.refused){explainStatic('warn','Résultat : serveur joint, mais port fermé','Le pare-feu a laissé passer, le serveur a répondu RST.');toast('Port fermé (RST)');}
+    else if(res.delivered&&res.final){explainStatic('done','Résultat : paquet livré ✔','Ce paquet isolé est arrivé à destination (aucune réponse n\'était attendue).');toast('Paquet livré','ok');}
+    else if(res.delivered&&res.replied===null){explainStatic('done','Résultat : paquet livré ✔','Réponse automatique désactivée.');toast('Paquet livré','ok');}
+    else if(res.delivered&&!res.reasonBack){explainStatic('warn','Résultat : paquet livré, mais aucune réponse','Le destinataire n\'a pas répondu (service fermé, ping désactivé ou segment hors session). Ce n\'est pas le pare-feu qui a bloqué.');toast('Pas de réponse');}
+    else if(res.delivered){explainStatic('warn','Résultat : la requête est arrivée mais la réponse n\'est PAS revenue',`Le retour a été bloqué ou n'a pas eu lieu${res.atBack?' (au niveau de <b>'+esc(res.atBack)+'</b>)':''}${res.reasonBack?' : '+esc(res.reasonBack):''}.`);toast('Réponse perdue','err');}
+    else{explainStatic('drop','Résultat : paquet NON livré',`${esc(res.reason||'')}${res.at?' (<b>'+esc(res.at)+'</b>)':''}`);toast('Paquet bloqué : '+(res.reason||''),'err');}
+    renderAll();
+  }
+  return res;
+}
+async function enqueue(spec){
+  sim.q.push(spec);
+  if(sim.busy){toast('Paquet ajouté à la file d\'attente');return;}
+  sim.busy=true;
+  try{ while(sim.q.length){const it=sim.q.shift();await (it.kind==='dhcp'?runDhcp(it):runPacket(it));} }
+  catch(e){console.error(e);toast('Erreur de simulation : '+e.message,'err');}
+  finally{sim.busy=false;sim.abort=false;sim.q.length=0;hidePkt();$('#nextBtn').classList.add('hidden');}
+}
+/* Pour les défis : exécution silencieuse (sans animation) */
+/* Les sondes sont sérialisées (une seule à la fois) et ne touchent pas aux sessions réelles de l'utilisateur */
+let probeChain=Promise.resolve();
+function probe(o){
+  const run=async()=>{
+    if(sim.busy) throw new Error('simulation en cours');
+    const d=byName(o.from); if(!d) throw new Error(`équipement « ${o.from} » introuvable`);
+    const saved=S.devices.filter(x=>x.fw).map(x=>[x,JSON.stringify(x.fw.conn)]);
+    const was=DRY;DRY=true;wipeConn();
+    try{ return await runPacket({devId:d.id,srcIp:o.srcIp||null,dst:o.dst,proto:o.proto||'tcp',dport:o.dport||0,content:o.content||'normal',flags:o.flags||null,auto:o.auto!==false,sport:o.sport||0,isReply:!!o.isReply}); }
+    finally{saved.forEach(([x,j])=>{x.fw.conn=JSON.parse(j);});DRY=was;}
+  };
+  const p=probeChain.then(run,run);probeChain=p.catch(()=>{});return p;
+}
+function hostIps(d){
+  const r=[]; if(d.type==='cloud') d.aliases.forEach(a=>{if(validIp(a.ip)) r.push({ip:a.ip,label:a.label});});
+  d.ifaces.forEach(i=>{if(validIp(i.ip)) r.push({ip:i.ip,label:i.name});}); return r;
+}
+function sendFromForm(){
+  const g=ui.gen,d=dev(g.dev);
+  if(!d){toast('Aucun équipement source : ajoutez un PC ou un serveur','err');return;}
+  if(!validIp(g.dst)){toast('Adresse IP de destination invalide','err');return;}
+  const port=parseInt(g.dport,10);
+  if(g.proto!=='icmp'&&!(port>=1&&port<=65535)){toast('Port de destination invalide (1-65535)','err');return;}
+  enqueue({devId:d.id,srcIp:g.srcIp,dst:g.dst.trim(),proto:g.proto,dport:port,flags:g.flags,content:g.content,auto:g.auto});
+}
+/* --- Scénarios rapides --- */
+function ensureAllow(fw,srcIp,dstIp,proto,port){
+  const rs=fwRoute(fw,srcIp),rd=fwRoute(fw,dstIp); if(!rs||!rd) return false;
+  const ctx={zin:rs.iface.zone,zout:rd.iface.zone,src:srcIp,dst:dstIp,proto,sport:50000,dport:port,flags:'SYN'};
+  if(evalAcl(fw.fw,ctx).rule.act==='ALLOW') return false;
+  const nr=aclRule({name:`Scénario : ${ctx.zin} → ${ctx.zout} ${proto}/${port}`,sz:ctx.zin,dz:ctx.zout,proto,dp:String(port),act:'ALLOW'});
+  const ix=fw.fw.acl.findIndex(r=>r.locked);fw.fw.acl.splice(ix<0?fw.fw.acl.length:ix,0,nr);
+  commit();toast(`Règle ajoutée pour la démo : ${ctx.zin} → ${ctx.zout} ${proto}/${port} ALLOW`);return true;
+}
+function scenario(k){
+  const fw=curFw(),cloud=S.devices.find(x=>x.type==='cloud');
+  const pc=byName('PC-LAN1')||byName('PC-COMPTA1')||S.devices.find(x=>x.type==='pc');
+  /* un PC en DHCP sans bail demande d'abord une adresse (le bail est obtenu avant l'envoi du paquet) */
+  if(pc&&['web','ping','dns','lan2dmz'].includes(k)){const i=pc.ifaces.find(x=>x.dhcp&&!validIp(x.ip));if(i) enqueue({kind:'dhcp',devId:pc.id,ifId:i.id,mode:'obtain'});}
+  const srv=S.devices.find(x=>x.type==='server'),srvIp=srv&&hostIps(srv)[0]&&hostIps(srv)[0].ip;
+  const hacker=cloud&&(cloud.aliases.find(a=>/hack/i.test(a.label))||cloud.aliases[1]||cloud.aliases[0]);
+  const web=cloud&&(cloud.aliases.find(a=>portMatch(a.tcp,443)&&!anyPort(a.tcp))||cloud.aliases[0]);
+  const dns=cloud&&cloud.aliases.find(a=>!anyPort(a.udp));
+  const need=(...xs)=>{if(xs.every(Boolean)) return true;toast('Ce scénario nécessite des équipements absents de la topologie (PC, serveur, Internet…)','err');return false;};
+  switch(k){
+    case 'web': if(need(pc,web)) enqueue({devId:pc.id,dst:web.ip,proto:'tcp',dport:443}); break;
+    case 'ssh': if(need(cloud,hacker,srvIp)) enqueue({devId:cloud.id,srcIp:hacker.ip,dst:srvIp,proto:'tcp',dport:22,content:'brute'}); break;
+    case 'sqli': if(need(cloud,hacker,srvIp,fw)){ensureAllow(fw,hacker.ip,srvIp,'tcp',80);enqueue({devId:cloud.id,srcIp:hacker.ip,dst:srvIp,proto:'tcp',dport:80,content:'sqli'});} break;
+    case 'scan': if(need(cloud,hacker,srvIp,fw)){ensureAllow(fw,hacker.ip,srvIp,'tcp',80);enqueue({devId:cloud.id,srcIp:hacker.ip,dst:srvIp,proto:'tcp',dport:80,content:'scan'});} break;
+    case 'ping': if(need(pc,web)) enqueue({devId:pc.id,dst:web.ip,proto:'icmp'}); break;
+    case 'dns': if(need(pc,dns)) enqueue({devId:pc.id,dst:dns.ip,proto:'udp',dport:53}); break;
+    case 'lan2dmz': if(need(pc,srvIp)) enqueue({devId:pc.id,dst:srvIp,proto:'tcp',dport:443}); break;
+    case 'dhcp':{
+      const pcs=S.devices.filter(x=>x.type==='pc'),dp=pcs.find(x=>x.ifaces.some(i=>i.dhcp&&!validIp(i.ip)))||pcs.find(x=>x.ifaces.some(i=>i.dhcp))||pcs[0];
+      if(!dp){toast('Ajoutez un PC pour tester le DHCP','err');break;}
+      let di=dp.ifaces.find(i=>i.dhcp);
+      if(!di){di=dp.ifaces[0];dropClientLease(dp,di);di.dhcp=true;di.ip='';dp.gw='';commit();toast(`${dp.name} passe en mode DHCP`);}
+      enqueue({kind:'dhcp',devId:dp.id,ifId:di.id,mode:'obtain'});break;}
+    case 'unsol': if(need(cloud,web,pc)) enqueue({devId:cloud.id,srcIp:web.ip,dst:hostIps(pc)[0].ip,proto:'tcp',sport:443,dport:51000,flags:'SYN-ACK',auto:false,isReply:true}); break;
+  }
+}
+
+/* ===================== 3. PANNEAUX (UI) ===================== */
+const opts=(list,sel)=>list.map(o=>{const v=typeof o==='object'?o.v:o,t=typeof o==='object'?o.t:o;return `<option value="${esc(v)}"${String(v)===String(sel)?' selected':''}>${esc(t)}</option>`;}).join('');
+const selB=(b,list,val,dis)=>`<select class="in" data-b="${b}"${dis?' disabled':''}>${opts(list,val)}</select>`;
+const inpB=(b,val,ph,dis)=>`<input class="in" data-b="${b}" value="${esc(val)}" placeholder="${esc(ph||'')}"${dis?' disabled':''}>`;
+const chkB=(b,val,dis)=>`<input type="checkbox" data-b="${b}"${val?' checked':''}${dis?' disabled':''}>`;
+
+/* Anti-perte de clic : quand un champ vient d'être modifié en cliquant ailleurs, on applique la valeur tout de suite
+   mais on repousse le redessin des panneaux jusqu'à la fin du clic (sinon le bouton visé disparaît avant le « click »). */
+let holdRender=false,pendingRender=false,holdT=null,ptrDown=false;
+function flushRender(){
+  clearTimeout(holdT);if(!holdRender) return;holdRender=false;
+  if(!pendingRender) return;pendingRender=false;
+  /* le focus est restitué sur le même champ (Tab / Maj+Tab dans les tableaux d'ACL, de NAT, etc.) */
+  const a=document.activeElement,key=a&&a.dataset&&a.dataset.b,tag=a&&a.tagName;
+  const pos=a&&typeof a.selectionStart==='number'?[a.selectionStart,a.selectionEnd]:null;
+  renderAll();
+  if(key&&/^(INPUT|SELECT)$/.test(tag)){
+    const n=document.querySelector(`[data-b="${key}"]`);
+    if(n&&n!==document.activeElement){n.focus();if(pos&&typeof n.selectionStart==='number'){try{n.setSelectionRange(pos[0],pos[1]);}catch(e){}}}
+  }
+}
+function renderAll(){if(holdRender){pendingRender=true;return;}renderTopo();renderCfg();renderGen();renderInspector();renderState();$('#stepTgl').classList.toggle('on',sim.step);$('#linkBtn').classList.toggle('on',ui.linkMode);
+  const h=$('#hint');h.classList.toggle('hidden',!ui.linkMode);if(ui.linkMode) h.textContent=ui.linkFirst?`Câblage : cliquez sur le 2ᵉ équipement (depuis ${dev(ui.linkFirst).name})`:'Mode câblage : cliquez sur l\'équipement A puis B';}
+/* --- Barre de config + onglets --- */
+function renderCfg(){
+  if(holdRender){pendingRender=true;return;}
+  const fw=curFw(),bar=$('#cfgBar'),tabs=$('#tabs'),body=$('#tabBody');
+  if(!fw){bar.innerHTML='<span class="text-sm text-slate-400">Aucun pare-feu dans la topologie. Cliquez sur « ＋ 🧱 Pare-feu » pour en ajouter un.</span>';tabs.innerHTML='';body.innerHTML='';return;}
+  const c=fw.fw,fws=S.devices.filter(d=>d.type==='firewall');
+  bar.innerHTML=`
+   <label class="flex items-center gap-2 text-xs text-slate-400">Pare-feu actif ${selB('app.activeFw',fws.map(f=>({v:f.id,t:f.name})),fw.id)}</label>
+   <div class="flex items-center gap-2 text-sm"><span class="${c.stateful?'text-slate-500':'text-amber-300 font-semibold'}">Stateless</span><button class="sw ${c.stateful?'on':''}" data-do="tglStateful" title="Basculer Stateless / Stateful"></button><span class="${c.stateful?'text-emerald-400 font-semibold':'text-slate-500'}">Stateful</span></div>
+   <div class="flex items-center gap-2 text-sm"><span class="${c.ips.enabled?'text-orange-400 font-semibold':'text-slate-500'}">IPS ${c.ips.enabled?'actif':'inactif'}</span><button class="sw ips ${c.ips.enabled?'on':''}" data-do="tglIps" title="Activer/désactiver l'IPS"></button></div>
+   <label class="flex items-center gap-2 text-xs text-slate-400">Expiration session (s) <input class="in" style="width:4rem" type="number" min="1" max="600" data-b="fw.timeout" value="${c.timeout}"></label>
+   <span class="text-[11px] text-slate-500">${c.stateful?'Stateful : le retour d\'une connexion sortante est autorisé automatiquement.':'Stateless : aucune mémoire, il faut des règles pour l\'aller ET le retour.'}</span>`;
+  const T=[['acl','📜 ACL'],['nat','🔁 NAT'],['routes','🧭 Routage'],['ips','🛡️ IPS'],['zones','🗺️ Zones & interfaces'],['dhcp','📡 DHCP']];
+  tabs.innerHTML=T.map(([k,t])=>`<button class="chip tab ${ui.tab===k?'act':''}" data-do="tab" data-k="${k}">${t}</button>`).join('');
+  body.innerHTML={acl:tabAcl,nat:tabNat,routes:tabRoutes,ips:tabIps,zones:tabZones,dhcp:tabDhcp}[ui.tab](fw);
+}
+function tabAcl(fw){
+  const c=fw.fw,zs=['ANY',...c.zones],zd=[...zs,'FIREWALL'];
+  let h=`<div class="text-[11px] text-slate-400 mb-1">Lecture de haut en bas : <b>la première règle qui correspond gagne</b>. « any » ou vide = tout. Ports : <code>80,443</code> ou <code>1024-65535</code>. IP : <code>10.0.0.0/24</code>. <b>Flags « established »</b> = segments TCP non-SYN (réponses) – utile en stateless.</div>
+  <table class="tbl"><thead><tr><th>#</th><th>On</th><th>Nom</th><th>Zone src</th><th>Zone dst</th><th>IP src</th><th>IP dst</th><th>Proto</th><th>Port src</th><th>Port dst</th><th>Flags TCP</th><th>Action</th><th>Hits</th><th></th></tr></thead><tbody>`;
+  c.acl.forEach((r,i)=>{
+    const P=`acl.${r.id}.`,lk=r.locked;
+    h+=`<tr class="${r.act==='ALLOW'?'rA':r.act==='DROP'?'rD':'rR'}${c.lastHit===r.id?' rHit':''}"><td>${i+1}${lk?'<span title="règle implicite, toujours en dernier"> ★</span>':''}</td><td>${chkB(P+'en',r.en,lk)}</td><td>${inpB(P+'name',r.name,'',lk)}</td>
+      <td>${selB(P+'sz',zs,r.sz,lk)}</td><td>${selB(P+'dz',zd,r.dz,lk)}</td><td>${inpB(P+'sip',r.sip,'any',lk)}</td><td>${inpB(P+'dip',r.dip,'any',lk)}</td>
+      <td>${selB(P+'proto',['any','tcp','udp','icmp'],r.proto,lk)}</td><td>${inpB(P+'sp',r.sp,'any',lk)}</td><td>${inpB(P+'dp',r.dp,'any',lk)}</td>
+      <td>${selB(P+'fl',['any','established','syn'],r.fl,lk)}</td><td>${selB(P+'act',['ALLOW','DROP','REJECT'],r.act)}</td><td class="text-slate-400">${r.hits}</td>
+      <td class="whitespace-nowrap">${lk?'':`<button class="chip" data-do="aclUp" data-id="${r.id}">↑</button> <button class="chip" data-do="aclDown" data-id="${r.id}">↓</button> <button class="chip ko" data-do="aclDel" data-id="${r.id}">✕</button>`}</td></tr>`;
+  });
+  return h+`</tbody></table><div class="mt-2 flex gap-1 flex-wrap"><button class="btn pri" data-do="aclAdd">＋ Ajouter une règle</button><button class="btn" data-do="aclCli">Vue CLI</button><button class="btn" data-do="aclReset">Remettre les compteurs à 0</button></div>`;
+}
+function tabNat(fw){
+  const c=fw.fw;
+  let h=`<div class="text-[11px] text-slate-400 mb-1"><b>SNAT / masquerade</b> : remplace l'IP source privée par celle de la zone de sortie (zone = <i>sortie</i>, filtre = IP source). <b>DNAT</b> : redirige un port public vers un serveur interne (zone = <i>entrée</i>, filtre = IP publique visée, port, cible). Le DNAT est appliqué <b>avant</b> l'ACL.</div>
+  <table class="tbl"><thead><tr><th>#</th><th>On</th><th>Type</th><th>Nom</th><th>Zone</th><th>IP (src pour SNAT / dst pour DNAT)</th><th>Proto</th><th>Port (DNAT)</th><th>Traduire vers IP</th><th>Port cible</th><th></th></tr></thead><tbody>`;
+  c.nat.forEach((r,i)=>{const P=`nat.${r.id}.`,sn=r.type==='SNAT';
+    h+=`<tr><td>${i+1}</td><td>${chkB(P+'en',r.en)}</td><td>${selB(P+'type',['SNAT','DNAT'],r.type)}</td><td>${inpB(P+'name',r.name)}</td><td>${selB(P+'zone',['ANY',...c.zones],r.zone)}</td>
+    <td>${inpB(P+'match',r.match,sn?'CIDR source':'IP publique')}</td><td>${selB(P+'proto',['any','tcp','udp','icmp'],r.proto)}</td>
+    <td>${sn?'<span class="text-slate-600">—</span>':inpB(P+'dport',r.dport,'80')}</td><td>${inpB(P+'toIp',r.toIp,sn?'vide = IP de sortie':'IP interne')}</td><td>${sn?'':inpB(P+'toPort',r.toPort,'idem')}</td>
+    <td><button class="chip ko" data-do="natDel" data-id="${r.id}">✕</button></td></tr>`;});
+  return h+`</tbody></table><div class="mt-2"><button class="btn pri" data-do="natAdd">＋ Ajouter une règle NAT</button></div>`;
+}
+function tabRoutes(fw){
+  const c=fw.fw,cons=fw.ifaces.filter(i=>ifUp(fw,i)&&validIp(i.ip));
+  let h=`<div class="text-[11px] text-slate-400 mb-1">Le routeur choisit la route au <b>préfixe le plus long</b>. Les réseaux connectés sont automatiques ; ajoutez des routes statiques pour les autres (ex. route par défaut <code>0.0.0.0/0</code> vers le FAI).</div>
+  <div class="grid md:grid-cols-2 gap-3"><div><div class="text-xs font-semibold mb-1">Réseaux connectés (automatique)</div><table class="tbl"><tbody>
+  ${cons.map(i=>{const m=ip2int(i.ip)&((0xFFFFFFFF<<(32-i.prefix))>>>0);const n=i.prefix?[(m>>>24)&255,(m>>>16)&255,(m>>>8)&255,m&255].join('.'):'0.0.0.0';return `<tr><td><code>${n}/${i.prefix}</code></td><td>→ ${esc(i.name)}</td><td class="text-slate-400">zone ${esc(i.zone)}</td></tr>`;}).join('')||'<tr><td class="text-slate-500">aucune interface configurée</td></tr>'}</tbody></table></div>
+  <div><div class="text-xs font-semibold mb-1">Routes statiques</div><table class="tbl"><thead><tr><th>On</th><th>Destination (CIDR)</th><th>Via (prochain saut)</th><th></th></tr></thead><tbody>
+  ${c.routes.map(r=>{const P=`route.${r.id}.`;return `<tr><td>${chkB(P+'en',r.en)}</td><td>${inpB(P+'dest',r.dest,'0.0.0.0/0')}</td><td>${inpB(P+'via',r.via,'203.0.113.1')}</td><td><button class="chip ko" data-do="routeDel" data-id="${r.id}">✕</button></td></tr>`;}).join('')}</tbody></table>
+  <button class="btn pri mt-2" data-do="routeAdd">＋ Route statique</button></div></div>`;
+}
+function tabIps(fw){
+  const c=fw.fw,ips=c.ips;
+  let h=`<div class="grid md:grid-cols-2 gap-3"><div class="space-y-2 text-xs">
+   <div class="flex items-center gap-2"><button class="sw ips ${ips.enabled?'on':''}" data-do="tglIps"></button><b>IPS / inspection profonde (DPI)</b></div>
+   <div class="text-slate-400">Un pare-feu classique filtre sur IP + port. L'IPS lit le <b>contenu</b> des paquets autorisés et bloque les signatures d'attaques connues.</div>
+   <div class="flex items-center gap-2"><button class="sw tls ${ips.decrypt?'on':''}" data-do="tglTls"></button><b>Déchiffrement TLS (SSL inspection)</b></div>
+   <div class="text-slate-400">Sans déchiffrement, une attaque cachée dans du HTTPS (443) est invisible pour l'IPS. Les détections <i>comportementales</i> (scan, brute force) fonctionnent quand même.</div></div>
+   <div><table class="tbl"><thead><tr><th>On</th><th>SID</th><th>Signature</th><th>Alertes</th></tr></thead><tbody>`;
+  Object.entries(CONTENT).filter(([k,v])=>v.mal).forEach(([k,v])=>{h+=`<tr><td>${chkB('sig.'+k,ips.sigs[k])}</td><td>${v.sid}</td><td>${esc(v.name)}</td><td class="text-orange-400">${ips.hits[k]||0}</td></tr>`;});
+  return h+'</tbody></table></div></div>';
+}
+function tabZones(fw){
+  const c=fw.fw;
+  let h=`<div class="grid md:grid-cols-2 gap-3"><div><div class="text-xs font-semibold mb-1">Zones de sécurité</div><div class="flex flex-wrap gap-1 mb-2">${c.zones.map(z=>`<span class="chip">${esc(z)} <b class="text-red-400 cursor-pointer" data-do="zoneDel" data-z="${esc(z)}">✕</b></span>`).join('')}</div>
+   <div class="flex gap-1"><input id="newZone" class="in" placeholder="Nouvelle zone (ex. WIFI)"><button class="btn pri" data-do="zoneAdd">Ajouter</button></div>
+   <div class="text-[11px] text-slate-400 mt-2">Une <b>zone</b> regroupe des interfaces de même niveau de confiance. Les règles s'écrivent « zone source → zone destination ». La zone spéciale <code>FIREWALL</code> désigne le pare-feu lui-même.</div></div>
+   <div><div class="text-xs font-semibold mb-1">Interfaces → zone</div><table class="tbl"><thead><tr><th>Interface</th><th>IP</th><th>Zone</th></tr></thead><tbody>
+   ${fw.ifaces.map(i=>`<tr><td>${esc(i.name)}${i.parent?' <span class="text-slate-500">(VLAN '+i.tag+')</span>':''}</td><td class="text-slate-400">${esc(i.ip?i.ip+'/'+i.prefix:'—')}</td><td>${selB(`if.${fw.id}.${i.id}.zone`,['-',...c.zones],i.zone)}</td></tr>`).join('')}</tbody></table></div></div>`;
+  return h;
+}
+
+/* --- DHCP : éditeur (inspecteur des serveurs + onglet du pare-feu) --- */
+function dhcpEditor(d){
+  const D=d.dhcp;if(!D) return '';
+  let h=`<div class="icard"><div class="flex items-center gap-2"><button class="sw ${D.enabled?'on':''}" data-do="dhcpTgl" data-d="${d.id}" title="Activer / désactiver le serveur DHCP"></button><b class="text-xs">📡 Serveur DHCP ${D.enabled?'<span class="text-emerald-400">actif</span>':'<span class="text-slate-500">inactif</span>'}</b></div>
+  <div class="text-[11px] text-slate-400 mt-1">Il répond aux clients du réseau de ses interfaces (et aux relais) avec une adresse prise dans un <b>pool</b>. Une <b>réservation</b> associe toujours la même adresse à une MAC. Les IP fixes déjà utilisées par d'autres équipements sont automatiquement évitées.</div>`;
+  D.pools.forEach(p=>{const P=`dpool.${d.id}.${p.id}.`;
+    h+=`<div class="mt-1 p-1 rounded border border-slate-700"><div class="flex gap-1 items-center">${chkB(P+'en',p.en!==false)}${inpB(P+'name',p.name,'nom du pool')}<button class="chip ko" data-do="dhcpPoolDel" data-d="${d.id}" data-id="${p.id}">✕</button></div>
+    <div class="grid grid-cols-3 gap-1 mt-1"><label><span class="lbl">Début de plage</span>${inpB(P+'start',p.start,'192.168.1.100')}</label><label><span class="lbl">Fin de plage</span>${inpB(P+'end',p.end,'192.168.1.150')}</label><label><span class="lbl">/Masque</span><input class="in" type="number" min="1" max="32" data-b="${P}prefix" value="${p.prefix}"></label>
+    <label><span class="lbl">Passerelle</span>${inpB(P+'gw',p.gw,'192.168.1.1')}</label><label><span class="lbl">DNS</span>${inpB(P+'dns',p.dns,'8.8.8.8')}</label><label><span class="lbl">Bail (secondes)</span><input class="in" type="number" min="10" max="604800" data-b="${P}lease" value="${p.lease}"></label></div>
+    <label class="block mt-1"><span class="lbl">Adresses exclues (séparées par des virgules)</span>${inpB(P+'excl',p.excl,'ex. 192.168.1.110,192.168.1.111')}</label></div>`;});
+  h+=`<button class="btn mt-1" data-do="dhcpPoolAdd" data-d="${d.id}">＋ Pool d'adresses</button>`;
+  h+=`<div class="text-xs font-semibold mt-2">Réservations (MAC → IP)</div>`;
+  D.reservations.forEach(r=>{const R=`dres.${d.id}.${r.id}.`;h+=`<div class="flex gap-1 mt-1 items-center">${inpB(R+'mac',r.mac,'02:00:5e:..')}${inpB(R+'ip',r.ip,'IP')}<button class="chip ko" data-do="dhcpResDel" data-d="${d.id}" data-id="${r.id}">✕</button></div>`;});
+  h+=`<button class="btn mt-1" data-do="dhcpResAdd" data-d="${d.id}">＋ Réservation</button>`;
+  h+=`<div class="text-xs font-semibold mt-2 flex items-center justify-between"><span>Baux en cours (${D.leases.length})</span>${D.leases.length?`<button class="chip" data-do="dhcpClear" data-d="${d.id}">Tout révoquer</button>`:''}</div>`;
+  if(!D.leases.length) h+=`<div class="text-[11px] text-slate-500 italic">Aucun bail. Un PC en mode DHCP doit lancer « Obtenir (DORA) ».</div>`;
+  else h+=`<table class="tbl"><thead><tr><th>IP</th><th>MAC</th><th>Hôte</th><th>Reste</th><th></th></tr></thead><tbody>${D.leases.map(l=>`<tr><td><code>${esc(l.ip)}</code></td><td class="font-mono text-[10px] text-slate-400">${esc(l.mac)}</td><td>${esc((S.devices.find(x=>x.ifaces.some(i=>lc(i.mac)===lc(l.mac)))||{name:l.host}).name)}</td><td><span data-lt="s:${d.id}:${esc(l.mac)}">${Math.ceil(l.t)}</span>s</td><td><button class="chip ko" data-do="dhcpRevoke" data-d="${d.id}" data-m="${esc(l.mac)}">✕</button></td></tr>`).join('')}</tbody></table>`;
+  return h+'</div>';
+}
+function tabDhcp(fw){
+  return `<div class="text-[11px] text-slate-400 mb-2"><b>DHCP</b> : le pare-feu/routeur peut distribuer lui-même des adresses (serveur local sur ses interfaces) <b>et/ou</b> relayer les demandes vers un serveur central. Le broadcast d'un client ne traverse jamais un routeur : sans serveur local ni <b>relais</b>, personne ne répond. Attention : la réponse d'un serveur distant est adressée au pare-feu lui-même (zone <code>FIREWALL</code>) : l'ACL doit l'autoriser (udp 67).</div>
+  <div class="grid md:grid-cols-2 gap-3"><div>${dhcpEditor(fw)}</div>
+  <div><div class="text-xs font-semibold mb-1">Relais DHCP (« ip helper-address ») par interface</div><table class="tbl"><thead><tr><th>Interface</th><th>IP</th><th>Relayer vers le serveur</th></tr></thead><tbody>
+  ${fw.ifaces.map(i=>`<tr><td>${esc(i.name)}</td><td class="text-slate-400">${esc(i.ip?i.ip+'/'+i.prefix:'—')}</td><td>${inpB(`if.${fw.id}.${i.id}.relay`,i.relay,'vide = pas de relais')}</td></tr>`).join('')}</tbody></table>
+  <div class="text-[11px] text-slate-400 mt-2">Exemple : relais <code>198.51.100.10</code> sur l'interface LAN. La demande des clients est retransmise en unicast au serveur DHCP de la DMZ, avec <code>giaddr</code> = IP de l'interface LAN pour que le serveur choisisse le bon pool.</div></div></div>`;
+}
+
+/* --- Générateur de trafic --- */
+function renderGen(){
+  if(holdRender){pendingRender=true;return;}
+  const g=ui.gen,hosts=S.devices.filter(d=>['pc','server','cloud'].includes(d.type));
+  if(!hosts.find(d=>d.id===g.dev)){const f=hosts.find(x=>x.type==='pc')||hosts[0];g.dev=f?f.id:null;}
+  const d=dev(g.dev),ips=d?hostIps(d):[];
+  if(!ips.some(x=>x.ip===g.srcIp)) g.srcIp=ips[0]?ips[0].ip:'';
+  if(!g.dst){const w=S.devices.find(x=>x.type==='cloud');if(w&&w.aliases[0]) g.dst=w.aliases[0].ip;}
+  const dstOpts=S.devices.filter(x=>x.id!==g.dev).map(x=>{const o=hostIps(x).map(i=>`<option value="${esc(i.ip)}"${i.ip===g.dst?' selected':''}>${esc(i.ip)}${i.label?' – '+esc(i.label):''}</option>`).join('');return o?`<optgroup label="${esc(TICON[x.type]+' '+x.name)}">${o}</optgroup>`:'';}).join('');
+  const dstIn=S.devices.some(x=>x.id!==g.dev&&hostIps(x).some(i=>i.ip===g.dst));
+  const noLease=d&&d.ifaces.find(i=>i.dhcp&&!validIp(i.ip));
+  $('#gen').innerHTML=`
+  <div class="text-[11px] text-slate-400 font-semibold mb-1">SCÉNARIOS RAPIDES</div>
+  <button class="sc" data-do="sc" data-k="web">🧑‍💼 Un employé visite un site web</button>
+  <button class="sc" data-do="sc" data-k="ssh">🥷 Un hacker attaque le port 22</button>
+  <button class="sc" data-do="sc" data-k="sqli">💉 Injection SQL camouflée sur le port 80</button>
+  <details class="mb-2"><summary>Plus de scénarios…</summary><div class="mt-1">
+   <button class="sc" data-do="sc" data-k="ping">📡 Ping du LAN vers Internet</button>
+   <button class="sc" data-do="sc" data-k="dns">🔎 Requête DNS (UDP/53)</button>
+   <button class="sc" data-do="sc" data-k="lan2dmz">🏢 Un poste du LAN accède à la DMZ</button>
+   <button class="sc" data-do="sc" data-k="scan">🛰️ Scan de ports (Nmap) sur le port 80</button>
+   <button class="sc" data-do="sc" data-k="dhcp">📡 Un PC obtient son adresse (DHCP / DORA)</button>
+   <button class="sc" data-do="sc" data-k="unsol">↩️ Réponse non sollicitée (SYN-ACK) d'Internet</button></div></details>
+  <div class="text-[11px] text-slate-400 font-semibold mb-1 mt-2">PAQUET PERSONNALISÉ</div>
+  <div class="space-y-1.5">
+   <label><span class="lbl">Équipement source</span>${selB('gen.dev',hosts.map(h=>({v:h.id,t:TICON[h.type]+' '+h.name})),g.dev)}</label>
+   <label><span class="lbl">IP source</span>${selB('gen.srcIp',ips.map(i=>({v:i.ip,t:i.ip+(i.label?' ('+i.label+')':'')})),g.srcIp)}</label>
+   ${noLease?`<div class="text-[11px] text-amber-300">📡 ${esc(d.name)} est en DHCP sans bail. <button class="chip" data-do="dhcpGo" data-d="${d.id}" data-i="${noLease.id}" data-m="obtain">Obtenir un bail</button></div>`:''}
+   <div><span class="lbl">IP destination (liste ou saisie libre)</span>
+    <select class="in" data-b="gen.dstSel"><option value=""${dstIn?'':' selected'}>${dstIn?'— autre adresse (saisie libre) —':'— choisir un équipement dans la liste —'}</option>${dstOpts}</select>
+    <input class="in mt-1" data-b="gen.dst" value="${esc(g.dst)}" placeholder="ou tapez une IP, ex. 93.184.216.34"></div>
+   <div class="grid grid-cols-2 gap-1.5">
+    <label><span class="lbl">Protocole</span>${selB('gen.proto',['tcp','udp','icmp'],g.proto)}</label>
+    <label><span class="lbl">Port destination</span><input class="in" data-b="gen.dport" value="${esc(g.dport)}" ${g.proto==='icmp'?'disabled':''}></label></div>
+   <div class="flex flex-wrap gap-1">${[80,443,22,3389,53,25].map(p=>`<button class="chip" data-do="port" data-p="${p}">${p}</button>`).join('')}</div>
+   ${g.proto==='tcp'?`<label><span class="lbl">Flags TCP</span>${selB('gen.flags',[{v:'SYN',t:'SYN (nouvelle connexion)'},{v:'ACK',t:'ACK'},{v:'SYN-ACK',t:'SYN-ACK (réponse)'},{v:'RST',t:'RST'}],g.flags)}</label>`:''}
+   <label><span class="lbl">Type de contenu</span>${selB('gen.content',Object.entries(CONTENT).map(([k,v])=>({v:k,t:v.label})),g.content)}</label>
+   <label class="flex items-center gap-2 text-xs text-slate-300"><input type="checkbox" data-b="gen.auto" ${g.auto?'checked':''}> Le destinataire répond automatiquement</label>
+   <button class="big" data-do="send">🚀 Envoyer le paquet</button>
+  </div>`;
+}
+
+/* --- Inspecteur --- */
+function renderInspector(){
+  if(holdRender){pendingRender=true;return;}
+  const el=$('#inspector'),sel=ui.sel;
+  if(!sel){
+    el.innerHTML=`<div class="text-xs text-slate-400 space-y-2"><p>👆 Cliquez sur un équipement ou un câble pour le configurer.</p>
+    <p><b>Construire :</b> ajoutez des équipements avec la barre d'outils, déplacez-les à la souris, puis <b>🔌 Câbler</b> deux équipements.</p>
+    <p><b>Configurer :</b> IP, masque, passerelle, ports ouverts (hôtes) ; mode access/trunk et VLAN (switch) ; zones, sous-interfaces (pare-feu).</p>
+    <p><b>Tester :</b> générateur de trafic à gauche. Activez le <b>pas-à-pas</b> pour décortiquer chaque décision.</p>
+    <p class="text-slate-500">Raccourcis : <kbd>Suppr</kbd> supprime la sélection · <kbd>Espace</kbd> étape suivante · <kbd>Échap</kbd> quitte le mode câblage · <kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd> annuler / rétablir · <b>📊 Matrice</b> teste toutes les paires d'un coup.</p></div>`;return;
+  }
+  if(sel.kind==='link'){
+    const l=S.links.find(x=>x.id===sel.id);if(!l){ui.sel=null;return renderInspector();}
+    const A=dev(l.a.dev),Bd=dev(l.b.dev);
+    el.innerHTML=`<div class="font-semibold mb-1">🔌 Câble</div><div class="text-xs text-slate-300">${esc(A.name)}:${esc(ifc(A,l.a.iface).name)} ↔ ${esc(Bd.name)}:${esc(ifc(Bd,l.b.iface).name)}</div><button class="btn danger mt-2" data-do="delLink" data-id="${l.id}">⏏ Supprimer le câble</button>`;return;
+  }
+  const d=dev(sel.id);if(!d){ui.sel=null;return renderInspector();}
+  const P=`dev.${d.id}.`;
+  let h=`<div class="flex items-center gap-2 mb-2"><span class="text-2xl">${TICON[d.type]}</span><div class="flex-1"><input class="in font-semibold" data-b="${P}name" value="${esc(d.name)}"><div class="text-[10px] text-slate-500 mt-0.5">${TNAME[d.type]}</div></div><button class="chip ko" data-do="delDev" data-id="${d.id}">🗑</button></div>`;
+  if(d.type==='pc'||d.type==='server'||d.type==='cloud'){
+    h+=`<div class="icard"><label><span class="lbl">Passerelle par défaut</span>${inpB(P+'gw',d.gw,'ex. 192.168.10.1')}</label>`;
+    if(d.type!=='cloud') h+=`<label class="block mt-1"><span class="lbl">Serveur DNS</span>${inpB(P+'dns',d.dns,'ex. 8.8.8.8')}</label>`;
+    if(d.type!=='cloud') h+=`<div class="grid grid-cols-2 gap-1 mt-1"><label><span class="lbl">Ports TCP ouverts</span>${inpB(P+'tcp',d.tcp,'22,80,443')}</label><label><span class="lbl">Ports UDP ouverts</span>${inpB(P+'udp',d.udp,'53')}</label></div><label class="flex items-center gap-2 text-xs mt-1">${chkB(P+'ping',d.ping)} Répond au ping (ICMP)</label>`;
+    h+='</div>';
+  }
+  if(d.type==='server') h+=dhcpEditor(d);
+  if(d.type==='firewall') h+=`<div class="icard text-[11px] text-slate-300">📡 DHCP : ${d.dhcp&&d.dhcp.enabled?`serveur actif (${d.dhcp.pools.length} pool(s), ${d.dhcp.leases.length} bail(s))`:'serveur inactif'} · <button class="chip" data-do="tab" data-k="dhcp">ouvrir l'onglet DHCP</button></div>`;
+  if(d.type==='cloud'){
+    h+=`<div class="text-xs font-semibold mb-1">Hôtes distants sur Internet</div>`;
+    d.aliases.forEach((a,i)=>{const A=`alias.${d.id}.${i}.`;h+=`<div class="icard"><div class="flex gap-1">${inpB(A+'label',a.label,'nom')}<button class="chip ko" data-do="delAlias" data-d="${d.id}" data-i="${i}">✕</button></div><div class="grid grid-cols-3 gap-1 mt-1"><label><span class="lbl">IP</span>${inpB(A+'ip',a.ip)}</label><label><span class="lbl">TCP</span>${inpB(A+'tcp',a.tcp,'80,443')}</label><label><span class="lbl">UDP</span>${inpB(A+'udp',a.udp,'53')}</label></div><label class="flex items-center gap-2 text-xs mt-1">${chkB(A+'ping',a.ping)} ping</label></div>`;});
+    h+=`<button class="btn mb-2" data-do="addAlias" data-d="${d.id}">＋ Hôte distant</button>`;
+  }
+  if(d.type==='switch') h+=`<div class="icard"><label class="flex items-center gap-2 text-xs">${chkB(P+'snoop',d.snoop)} 🛡️ <b>DHCP snooping</b></label><div class="text-[11px] text-slate-400 mt-1">Quand il est actif, seules les réponses DHCP (Offer / Ack) reçues sur un port <b>fiable</b> sont transmises : un faux serveur DHCP branché sur un port normal est ignoré. Cochez « fiable » uniquement sur les ports menant au vrai serveur (ou au routeur relais).</div></div>`;
+  h+=`<div class="text-xs font-semibold mb-1 mt-1">Interfaces / ports</div>`;
+  d.ifaces.forEach(i=>{h+=ifaceCard(d,i);});
+  h+=`<div class="flex gap-1 flex-wrap"><button class="btn" data-do="addIf" data-d="${d.id}">＋ ${d.type==='switch'?'Port':'Interface'}</button>${d.type==='firewall'?`<button class="btn" data-do="addSub" data-d="${d.id}">＋ Sous-interface VLAN</button>`:''}</div>`;
+  if(d.type==='switch') h+=`<div class="text-[11px] text-slate-400 mt-2">🏷️ <b>Access</b> : un seul VLAN, trames sans étiquette. <b>Trunk</b> : plusieurs VLAN étiquetés 802.1Q (VLAN 1 = natif, sans étiquette). La liste « allowed » limite les VLAN transportés.</div>`;
+  if(d.type==='firewall') h+=`<div class="text-[11px] text-slate-400 mt-2">🧱 Règles, NAT, routes et IPS : panneau de configuration en haut (choisissez ce pare-feu). Une <b>sous-interface</b> permet le routage inter-VLAN sur un seul câble trunk.</div>`;
+  el.innerHTML=h;
+}
+function ifaceCard(d,i){
+  const l=linkAt(d,i.id),fe=l?farEnd(l,d,i.id):null,peer=fe?dev(fe.dev):null,pi=peer?ifc(peer,fe.iface):null,P=`if.${d.id}.${i.id}.`;
+  let h=`<div class="icard"><div class="flex items-center gap-1"><input class="in font-mono font-semibold" style="max-width:5.5rem" data-b="${P}name" value="${esc(i.name)}">
+   <button class="chip ${i.up?'ok':'ko'}" data-do="ifUp" data-d="${d.id}" data-i="${i.id}">${i.up?'UP':'DOWN'}</button>
+   <span class="text-[10px] text-slate-400 truncate flex-1">${peer?'↔ '+esc(peer.name)+':'+esc(pi.name):(i.parent?'sous-interface':'non câblé')}</span>
+   ${l?`<button class="chip" title="Débrancher" data-do="delLink" data-id="${l.id}">⏏</button>`:''}<button class="chip ko" data-do="delIf" data-d="${d.id}" data-i="${i.id}">✕</button></div>`;
+  if(d.type==='switch'){
+    h+=`<div class="grid grid-cols-2 gap-1 mt-1"><label><span class="lbl">Mode</span>${selB(P+'mode',['access','trunk'],i.mode)}</label>
+    ${i.mode==='access'?`<label><span class="lbl">VLAN</span>${selB(P+'vlan',S.vlans.map(v=>({v:v.id,t:v.id+' – '+v.name})),i.vlan)}</label>`:`<label><span class="lbl">VLAN autorisés</span>${inpB(P+'allowed',i.allowed,'all ou 10,20,30')}</label>`}</div>${d.snoop?`<label class="flex items-center gap-2 text-[11px] mt-1">${chkB(P+'trust',i.trust)} Port fiable (<i>trusted</i>) : peut recevoir des réponses DHCP</label>`:''}`;
+  }else{
+    const cli=(d.type==='pc'||d.type==='server');
+    if(cli) h+=`<div class="grid grid-cols-2 gap-1 mt-1"><label><span class="lbl">Configuration IP</span>${selB(P+'dhcp',[{v:'static',t:'Statique'},{v:'dhcp',t:'DHCP (automatique)'}],i.dhcp?'dhcp':'static')}</label><label><span class="lbl">Adresse MAC</span><input class="in font-mono" style="font-size:10px" data-b="${P}mac" value="${esc(i.mac)}"></label></div>`;
+    h+=`<div class="grid grid-cols-3 gap-1 mt-1"><label class="col-span-2"><span class="lbl">Adresse IP${i.dhcp?' (donnée par le DHCP)':''}</span>${inpB(P+'ip',i.ip,i.dhcp?'aucun bail':'ex. 192.168.1.10',i.dhcp)}</label><label><span class="lbl">/Masque</span><input class="in" type="number" min="0" max="32" data-b="${P}prefix" value="${i.prefix}"${i.dhcp?' disabled':''}></label></div>`;
+    if(validIp(i.ip)&&DUP.has(i.ip)) h+=`<div class="text-[11px] text-amber-300 mt-1">⚠ Adresse déjà configurée sur : ${esc(DUP.get(i.ip).filter(x=>x!==d.name+':'+i.name).join(', '))} (grave si c'est dans le même réseau)</div>`;
+    if(i.parent) h+=`<label class="block mt-1"><span class="lbl">Sous-interface : étiquette VLAN (802.1Q)</span><input class="in" type="number" min="1" max="4094" data-b="${P}tag" value="${i.tag}"></label>`;
+    if(d.type==='firewall') h+=`<label class="block mt-1"><span class="lbl">Zone de sécurité</span>${selB(P+'zone',['-',...d.fw.zones],i.zone)}</label><label class="block mt-1"><span class="lbl">Relais DHCP → IP du serveur (vide = aucun)</span>${inpB(P+'relay',i.relay,'ex. 198.51.100.10')}</label>`;
+    if(cli&&i.dhcp){
+      const sv=i.lease&&dev(i.lease.srv);
+      h+=`<div class="mt-1 text-[11px] ${i.lease?'text-emerald-300':'text-amber-300'}">${i.lease?`📡 Bail ${esc(i.ip)}/${i.prefix} de ${esc(sv?sv.name:'?')} (${esc(i.lease.pool)}) – expire dans <b data-lt="c:${d.id}:${i.id}">${Math.ceil(i.lease.t)}</b> s`:'📡 Aucun bail : cette interface n\'a pas d\'adresse IP.'}</div>
+      <div class="flex gap-1 flex-wrap mt-1"><button class="btn pri" data-do="dhcpGo" data-d="${d.id}" data-i="${i.id}" data-m="obtain">Obtenir (DORA)</button><button class="btn" data-do="dhcpGo" data-d="${d.id}" data-i="${i.id}" data-m="renew">Renouveler</button><button class="btn" data-do="dhcpGo" data-d="${d.id}" data-i="${i.id}" data-m="release">Libérer</button></div>`;
+    }
+  }
+  return h+'</div>';
+}
+
+/* --- Table d'états --- */
+function renderState(){
+  const fw=curFw(),box=$('#stateBox');
+  if(!fw){box.innerHTML='<span class="text-slate-500">Aucun pare-feu.</span>';return;}
+  const c=fw.fw;
+  let h=`<div class="mb-1 text-[11px] ${c.stateful?'text-emerald-400':'text-amber-300'}">${esc(fw.name)} – ${c.stateful?'STATEFUL : chaque connexion autorisée crée une session (expire après '+c.timeout+'s d\'inactivité ; le compteur est gelé pendant l\'animation).':'STATELESS : pas de table d\'états. Seules les traductions NAT sont mémorisées.'}</div>`;
+  if(!c.conn.length) h+='<div class="text-slate-500 italic mt-3">Table vide. Envoyez un paquet depuis un réseau interne…</div>';
+  else{
+    h+=`<table class="tbl"><thead><tr><th>Session</th><th>Détail</th><th>État</th><th>TTL</th></tr></thead><tbody>`;
+    c.conn.forEach(s=>{
+      const port=s.proto==='icmp'?'ICMP':`Port ${s.orig.dport}`;
+      h+=`<tr class="border-t border-slate-800"><td class="font-semibold">${esc(s.zin)} → ${esc(s.zout)} : ${esc(port)} | <span class="${s.tracked?'text-emerald-400':'text-violet-300'}">${s.tracked?'ACTIVE':'NAT'}</span></td>
+      <td class="font-mono text-[10px] text-slate-400">${esc(s.proto.toUpperCase())} ${esc(s.orig.src)}${s.orig.sport?':'+s.orig.sport:''} → ${esc(s.orig.dst)}${s.orig.dport?':'+s.orig.dport:''}${s.natted?`<br><span class="text-violet-300">NAT : ${esc(s.xlat.src)}${s.xlat.sport?':'+s.xlat.sport:''} → ${esc(s.xlat.dst)}${s.xlat.dport?':'+s.xlat.dport:''}</span>`:''}</td>
+      <td class="${s.state==='ESTABLISHED'||s.state==='REPLIED'?'text-emerald-400':'text-yellow-300'}">${esc(s.state)}</td><td>${Math.max(0,s.ttl).toFixed(1)}s</td></tr>`;
+    });
+    h+='</tbody></table>';
+  }
+  if(box._h!==h){box._h=h;box.innerHTML=h;}
+}
+/* Horloge des sessions (gelée pendant qu'un paquet est animé) */
+setInterval(()=>{
+  if(!sim.busy){
+    dhcpTick();
+    S.devices.forEach(d=>{
+      if(!d.fw) return;
+      d.fw.conn=d.fw.conn.filter(s=>{
+        s.ttl-=0.25;
+        if(s.ttl>0) return true;
+        syslog('info',d.name,`STATE EXPIRED ${s.zin}->${s.zout} ${s.proto.toUpperCase()}/${s.orig.dport||'-'} ${s.orig.src} → ${s.orig.dst}`);
+        explain('state','Session expirée et supprimée',`${esc(d.name)} : la session <b>${esc(s.zin)} → ${esc(s.zout)} (${esc(s.proto.toUpperCase())}/${s.orig.dport||'-'})</b> est restée inactive plus de ${d.fw.timeout}s. Elle disparaît de la table : une réponse tardive serait désormais traitée comme un paquet neuf (et bloquée par l'ACL).`,0);
+        return false;
+      });
+    });
+  }
+  renderState();
+},250);
+
+/* --- Fenêtres modales --- */
+function modal(html){$('#modalBox').innerHTML=html;const m=$('#modal');m.classList.remove('hidden');m.classList.add('flex');}
+function closeModal(){const m=$('#modal');m.classList.add('hidden');m.classList.remove('flex');}
+function askModal(title,fields,ok){
+  let h=`<h3 class="font-semibold mb-2">${title}</h3><div class="space-y-2">`;
+  fields.forEach(f=>{h+=`<label class="block text-xs text-slate-400">${f.label}`+(f.type==='select'?`<select id="mf-${f.k}" class="in mt-0.5">${opts(f.options,f.value)}</select>`:`<input id="mf-${f.k}" type="${f.type||'text'}" value="${esc(f.value==null?'':f.value)}" class="in mt-0.5">`)+'</label>';});
+  h+=`</div><div class="flex justify-end gap-2 mt-3"><button class="btn" data-do="closeModal">Annuler</button><button class="btn pri" id="mfOk">Valider</button></div>`;
+  modal(h);$('#mfOk').onclick=()=>{const v={};fields.forEach(f=>v[f.k]=$('#mf-'+f.k).value);if(ok(v)!==false) closeModal();};
+}
+function vlanDlg(){
+  modal(`<h3 class="font-semibold mb-2">🏷️ Base de VLAN</h3><table class="tbl"><thead><tr><th>ID</th><th>Nom</th><th></th></tr></thead><tbody>${S.vlans.map(v=>`<tr><td><span style="color:${vlanColor(v.id)}">●</span> ${v.id}</td><td>${inpB('vlan.'+v.id+'.name',v.name)}</td><td>${v.id===1?'':`<button class="chip ko" data-do="vlanDel" data-id="${v.id}">✕</button>`}</td></tr>`).join('')}</tbody></table>
+  <div class="flex gap-1 mt-2"><input id="nvId" class="in" type="number" placeholder="ID (2-4094)" style="max-width:8rem"><input id="nvName" class="in" placeholder="Nom"><button class="btn pri" data-do="vlanAdd">Ajouter</button></div>
+  <div class="text-[11px] text-slate-400 mt-2">Un VLAN découpe un switch en réseaux logiques isolés. Les ports <b>access</b> sont affectés à un VLAN ; le trunk les transporte étiquetés.</div>
+  <div class="flex justify-end mt-3"><button class="btn" data-do="closeModal">Fermer</button></div>`);
+}
+function cliText(fw){
+  const c=fw.fw;let t=`! Configuration générée – ${fw.name}\nhostname ${fw.name}\n`;
+  fw.ifaces.forEach(i=>{t+=`interface ${i.name}\n${i.parent?` encapsulation dot1Q ${i.tag}\n`:''} zone ${i.zone}\n${validIp(i.ip)?` ip address ${i.ip}/${i.prefix}\n`:''}${validIp(i.relay)?` ip helper-address ${i.relay}\n`:''} ${i.up?'no shutdown':'shutdown'}\n!\n`;});
+  t+=`firewall mode ${c.stateful?'stateful':'stateless'}\nsession timeout ${c.timeout}\nips ${c.ips.enabled?'enable':'disable'}${c.ips.decrypt?' tls-decrypt':''}\n!\n`;
+  c.acl.forEach((r,i)=>{t+=`rule ${i+1} ${r.en?'':'(disabled) '}${r.act.toLowerCase()} ${r.proto} from zone ${r.sz} ${r.sip||'any'} port ${r.sp||'any'} to zone ${r.dz} ${r.dip||'any'} port ${r.dp||'any'}${r.fl!=='any'?' flags '+r.fl:''}  ! ${r.name}\n`;});
+  c.nat.forEach(r=>{t+=r.type==='SNAT'?`nat source zone ${r.zone} from ${r.match} ${r.toIp?'to '+r.toIp:'masquerade'}  ! ${r.name}\n`:`nat destination zone ${r.zone} ${r.match} ${r.proto} ${r.dport} to ${r.toIp}:${r.toPort||'same'}  ! ${r.name}\n`;});
+  c.routes.forEach(r=>{t+=`route ${r.dest} via ${r.via}\n`;});
+  if(fw.dhcp&&fw.dhcp.enabled) fw.dhcp.pools.forEach(p=>{t+=`dhcp pool ${p.name}${p.en===false?' (disabled)':''}\n range ${p.start} ${p.end} /${p.prefix}\n gateway ${p.gw||'-'}  dns ${p.dns||'-'}  lease ${p.lease}s${p.excl?'  exclude '+p.excl:''}\n!\n`;});
+  return t;
+}
+
+/* ===================== 8. DÉFIS PÉDAGOGIQUES ===================== */
+const okRT=r=>!!(r&&r.delivered&&r.replied);
+const blocked=r=>!!(r&&!r.delivered);
+const okDhcp=r=>!!(r&&r.ok);
+const CHALLENGES=[
+ {id:'c1',lab:'lab1',title:'1. Le DNS ne répond plus',goal:'Les postes du LAN doivent pouvoir interroger le DNS public 8.8.8.8 (UDP/53) sans ouvrir plus que nécessaire.',hint:'Onglet ACL → ajoutez : LAN → INTERNET, proto udp, port dst 53, ALLOW (avant la règle implicite). Pas de règle retour : le pare-feu est stateful.',
+  checks:[['PC-LAN1 → 8.8.8.8 UDP/53 : aller-retour OK',async()=>okRT(await probe({from:'PC-LAN1',dst:'8.8.8.8',proto:'udp',dport:53}))],
+          ['PC-LAN1 → 93.184.216.34 TCP/25 (SMTP) toujours bloqué',async()=>blocked(await probe({from:'PC-LAN1',dst:'93.184.216.34',proto:'tcp',dport:25}))]]},
+ {id:'c2',lab:'lab1',title:'2. Publier le site web de la DMZ',goal:'Internet doit pouvoir joindre le site web de la DMZ (80/443) mais PAS le SSH. L\'IPS doit bloquer les injections SQL.',hint:'ACL : INTERNET → DMZ tcp 80,443 ALLOW placée avant l\'implicite. Activez l\'IPS (barre du haut).',
+  checks:[['Hacker → 198.51.100.10:80 normal : OK',async()=>okRT(await probe({from:'Internet',srcIp:'185.220.101.5',dst:'198.51.100.10',dport:80}))],
+          ['Hacker → 198.51.100.10:22 : bloqué',async()=>blocked(await probe({from:'Internet',srcIp:'185.220.101.5',dst:'198.51.100.10',dport:22}))],
+          ['Hacker → :80 avec injection SQL : bloquée par l\'IPS',async()=>{const r=await probe({from:'Internet',srcIp:'185.220.101.5',dst:'198.51.100.10',dport:80,content:'sqli'});return blocked(r)&&!!r.ips;}]]},
+ {id:'c3',lab:'lab1',title:'3. Stateless, mais ça doit marcher',goal:'Passez en mode STATELESS. La navigation web du LAN doit continuer à fonctionner (aller ET retour) sans autoriser Internet à ouvrir des connexions vers le LAN.',hint:'En stateless, ajoutez une règle retour : INTERNET → LAN, tcp, port src 80,443, flags « established », ALLOW. (Attention : ce n\'est pas aussi sûr qu\'un vrai stateful !)',
+  checks:[['Le pare-feu est en mode STATELESS',async()=>{const f=curFw();return !!f&&!f.fw.stateful;}],
+          ['PC-LAN1 → 93.184.216.34:443 : aller-retour OK',async()=>okRT(await probe({from:'PC-LAN1',dst:'93.184.216.34',dport:443}))],
+          ['Hacker → DMZ:22 toujours bloqué',async()=>blocked(await probe({from:'Internet',srcIp:'185.220.101.5',dst:'198.51.100.10',dport:22}))]]},
+ {id:'c4',lab:'lab1',title:'4. L\'attaque cachée dans le HTTPS',goal:'Publiez le HTTPS de la DMZ (443), activez l\'IPS, et faites en sorte qu\'une injection SQL dans une session TLS soit quand même détectée.',hint:'ACL INTERNET → DMZ tcp 443 ALLOW ; IPS actif ; dans l\'onglet IPS, activez le déchiffrement TLS.',
+  checks:[['Hacker → :443 normal : OK',async()=>okRT(await probe({from:'Internet',srcIp:'185.220.101.5',dst:'198.51.100.10',dport:443}))],
+          ['Hacker → :443 avec SQLi : bloquée par l\'IPS',async()=>{const r=await probe({from:'Internet',srcIp:'185.220.101.5',dst:'198.51.100.10',dport:443,content:'sqli'});return blocked(r)&&!!r.ips;}]]},
+ {id:'c5',lab:'lab3',title:'5. Dépanner les VLAN',goal:'Deux erreurs de configuration empêchent PC-COMPTA2 d\'atteindre l\'ERP (10.10.20.10:443). Corrigez-les sans casser l\'isolation des invités.',hint:'Regardez le port du switch où est branché PC-COMPTA2 (VLAN ?) et la liste des VLAN autorisés sur le trunk vers le pare-feu.',
+  checks:[['PC-COMPTA1 → ping 10.10.10.1 (passerelle) OK',async()=>okRT(await probe({from:'PC-COMPTA1',dst:'10.10.10.1',proto:'icmp'}))],
+          ['PC-COMPTA2 → 10.10.20.10:443 : OK',async()=>okRT(await probe({from:'PC-COMPTA2',dst:'10.10.20.10',dport:443}))],
+          ['PC-INVITE → 10.10.20.10:443 : bloqué (isolation)',async()=>blocked(await probe({from:'PC-INVITE',dst:'10.10.20.10',dport:443}))]]},
+ {id:'c6',lab:'lab4',title:'6. Défense en profondeur : administrer la DMZ',goal:'Depuis le LAN, l\'administrateur doit pouvoir se connecter en SSH (22) au serveur de la DMZ en traversant DEUX pare-feu. Internet ne doit toujours pas pouvoir faire de SSH, ni voir le LAN.',hint:'Une règle est nécessaire sur chaque pare-feu : FW-INT : LAN → EXTERNE tcp 22 ALLOW ; FW-EXT : TRANSIT → DMZ tcp 22 ALLOW. Changez de pare-feu avec la liste « Pare-feu actif » ou en cliquant dessus.',
+  checks:[['PC-LAN1 → 172.16.0.10:22 : aller-retour OK',async()=>okRT(await probe({from:'PC-LAN1',dst:'172.16.0.10',dport:22}))],
+          ['Hacker → 172.16.0.10:22 : bloqué',async()=>blocked(await probe({from:'Internet',srcIp:'185.220.101.5',dst:'172.16.0.10',dport:22}))],
+          ['Hacker → 192.168.50.11 : bloqué (LAN invisible)',async()=>blocked(await probe({from:'Internet',srcIp:'185.220.101.5',dst:'192.168.50.11',dport:443}))],
+          ['PC-LAN1 → site web 443 : toujours OK',async()=>okRT(await probe({from:'PC-LAN1',dst:'93.184.216.34',dport:443}))]]},
+ {id:'c7',lab:'lab5',title:'7. Le DHCP derrière un relais',goal:'Les PC du LAN doivent obtenir leur adresse auprès de SRV-DHCP (dans la DMZ) via le relais de FW1. PC-LAN2 doit recevoir sa réservation (192.168.10.50). N\'ouvrez pas plus que nécessaire : Internet ne doit pas pouvoir parler DHCP au serveur.',hint:'La réponse du serveur est adressée au pare-feu lui-même : ajoutez dans l\'ACL une règle DMZ → FIREWALL, udp, port destination 67, ALLOW (avant la règle implicite). Pas besoin de règle pour la demande : le pare-feu l\'émet lui-même.',
+  checks:[['PC-LAN1 obtient une adresse DHCP (DORA complet)',async()=>okDhcp(await dhcpProbe('PC-LAN1'))],
+          ['PC-LAN2 reçoit sa réservation 192.168.10.50',async()=>{const r=await dhcpProbe('PC-LAN2');return okDhcp(r)&&r.ip==='192.168.10.50';}],
+          ['PC-LAN1 ne reçoit jamais l\'IP fixe de PC-LAN3 (.120)',async()=>{const r=await dhcpProbe('PC-LAN1');return okDhcp(r)&&r.ip!=='192.168.10.120';}],
+          ['Internet → SRV-DHCP udp/67 : bloqué',async()=>blocked(await probe({from:'Internet',srcIp:'185.220.101.5',dst:'198.51.100.10',proto:'udp',dport:67}))]]},
+ {id:'c8',lab:'lab6',title:'8. Neutraliser le faux serveur DHCP',goal:'Un faux serveur DHCP (FAUX-DHCP) répond plus vite que le vrai et distribue une passerelle pirate. Sans le débrancher ni le désactiver, faites en sorte que les PC n\'obtiennent leur adresse qu\'auprès de SRV-DHCP.',hint:'Sélectionnez SW-LAN, cochez « DHCP snooping », puis marquez comme « fiable » uniquement le port qui mène à SRV-DHCP (pas celui de FAUX-DHCP).',
+  checks:[['PC-LAN1 obtient une adresse auprès de SRV-DHCP',async()=>{const r=await dhcpProbe('PC-LAN1');return okDhcp(r)&&r.server==='SRV-DHCP';}],
+          ['La passerelle reçue est la bonne (192.168.10.1)',async()=>{const r=await dhcpProbe('PC-LAN2');return okDhcp(r)&&r.gw==='192.168.10.1';}],
+          ['Le faux serveur est toujours branché et actif (il est neutralisé par le switch)',async()=>{const f=byName('FAUX-DHCP'),sw=byName('SW-LAN');if(!f||!sw||!f.dhcp.enabled||!sw.snoop) return false;const l=S.links.find(x=>x.a.dev===f.id||x.b.dev===f.id);if(!l) return false;const e=l.a.dev===sw.id?l.a:l.b;const p=e.dev===sw.id&&ifc(sw,e.iface);return !!p&&!p.trust;}]]}
+];
+function challengesDlg(){
+  modal(`<div class="flex justify-between items-center mb-2"><h3 class="font-semibold text-base">🏆 Défis pédagogiques</h3><button class="btn" data-do="closeModal">Fermer</button></div>
+  <p class="text-xs text-slate-400 mb-2">Chaque défi s'appuie sur un lab. Modifiez la configuration, puis cliquez sur « Vérifier » : des paquets de test sont envoyés automatiquement (sans animation).</p>
+  ${CHALLENGES.map(c=>`<div class="icard"><div class="font-semibold text-sm">${esc(c.title)} <span class="chip">${c.lab}</span></div><div class="text-xs text-slate-300 my-1">${esc(c.goal)}</div>
+  <details><summary>💡 Indice</summary><div class="text-xs text-slate-400 mt-1">${esc(c.hint)}</div></details>
+  <div class="flex gap-1 mt-1"><button class="btn" data-do="chLoad" data-id="${c.id}">Charger le lab</button><button class="btn pri" data-do="chRun" data-id="${c.id}">✔ Vérifier</button></div><div id="res-${c.id}" class="text-xs mt-1"></div></div>`).join('')}`);
+}
+async function runChallenge(id){
+  const c=CHALLENGES.find(x=>x.id===id),box=$('#res-'+id);
+  if(sim.busy){box.innerHTML='<span class="text-red-400">Simulation en cours…</span>';return;}
+  box.innerHTML='⏳ Vérification…';let ok=0,h='';
+  for(const [t,f] of c.checks){
+    let r=false,err='';try{r=await f();}catch(e){err=' ('+e.message+')';}
+    if(r) ok++;h+=`<div>${r?'✅':'❌'} ${esc(t)}${esc(err)}</div>`;
+  }
+  box.innerHTML=h+`<div class="font-semibold mt-1 ${ok===c.checks.length?'text-emerald-400':'text-amber-300'}">${ok===c.checks.length?'🎉 Défi réussi !':ok+'/'+c.checks.length+' critères validés'}</div>`;
+}
+
+/* ===================== 9. ÉVÉNEMENTS & ACTIONS ===================== */
+function addIface(d){
+  const phys=d.ifaces.filter(i=>!i.parent).length;
+  const n=d.type==='switch'?newIface('Fa0/'+(phys+1)):newIface('eth'+phys,d.type==='firewall'?{zone:d.fw.zones[0]||'-'}:{});
+  d.ifaces.push(n);return n;
+}
+function delLink(id){S.links=S.links.filter(l=>l.id!==id);if(ui.sel&&ui.sel.id===id) ui.sel=null;}
+function delDevice(id){
+  S.links=S.links.filter(l=>l.a.dev!==id&&l.b.dev!==id);S.devices=S.devices.filter(d=>d.id!==id);
+  if(ui.sel&&ui.sel.id===id) ui.sel=null;normalize();
+}
+function addDevice(t){
+  const names={pc:'PC',server:'SRV',switch:'SW',firewall:'FW',cloud:'Internet'};
+  let n=S.devices.filter(d=>d.type===t).length+1,nm;
+  do{nm=(t==='cloud'&&n===1)?'Internet':names[t]+n;n++;}while(S.devices.some(o=>o.name===nm));   // nom toujours unique
+  let x,y,tries=0;
+  do{x=120+Math.random()*960;y=110+Math.random()*470;tries++;}while(tries<40&&S.devices.some(o=>Math.hypot(o.x-x,o.y-y)<130));  // évite les chevauchements
+  const d=mkDevice(t,nm,x,y);
+  S.devices.push(d);if(t==='firewall'&&!S.activeFw) S.activeFw=d.id;
+  ui.sel={kind:'dev',id:d.id};commit();toast(`${TNAME[t]} ajouté – glissez-le, puis câblez-le`);
+}
+function onLinkClick(d){
+  if(!ui.linkFirst){ui.linkFirst=d.id;renderAll();return;}
+  if(ui.linkFirst===d.id){toast('Choisissez un autre équipement','err');return;}
+  const a=dev(ui.linkFirst),b=d;ui.linkFirst=null;
+  const op=x=>[...x.ifaces.filter(i=>!i.parent&&!linkAt(x,i.id)).map(i=>({v:i.id,t:i.name})),{v:'__new',t:'➕ Créer un nouveau port'}];
+  askModal(`Câbler ${esc(a.name)} ↔ ${esc(b.name)}`,[{k:'pa',label:`Port de ${esc(a.name)}`,type:'select',options:op(a),value:op(a)[0].v},{k:'pb',label:`Port de ${esc(b.name)}`,type:'select',options:op(b),value:op(b)[0].v}],v=>{
+    const ia=v.pa==='__new'?addIface(a):ifc(a,v.pa),ib=v.pb==='__new'?addIface(b):ifc(b,v.pb);
+    S.links.push({id:uid('l'),a:{dev:a.id,iface:ia.id},b:{dev:b.id,iface:ib.id}});commit();toast(`Câble ${a.name}:${ia.name} ↔ ${b.name}:${ib.name}`,'ok');
+  });
+  renderAll();
+}
+function selectItem(s){ui.sel=s;markSel();renderInspector();}
+
+/* --- liaison des champs (data-b) --- */
+function onBind(el){
+  const p=el.dataset.b.split('.'),v=el.type==='checkbox'?el.checked:el.value,fw=curFw();
+  switch(p[0]){
+    case 'acl':case 'nat':case 'route':{
+      const arr=p[0]==='acl'?fw.fw.acl:p[0]==='nat'?fw.fw.nat:fw.fw.routes,r=arr.find(x=>x.id===p[1]);if(!r) return;
+      if(p[2]==='via'&&v&&!validIp(v)){toast('Adresse IP invalide','err');renderCfg();return;}
+      if(p[2]==='toIp'&&v&&!validIp(v)){toast('Adresse IP invalide','err');renderCfg();return;}
+      r[p[2]]=v;break;}
+    case 'if':{
+      const d=dev(p[1]),i=d&&ifc(d,p[2]),f=p[3];if(!i) return;
+      if(f==='ip'){if(v!==''&&!validIp(v)){toast('Adresse IP invalide','err');renderInspector();return;}i.ip=v.trim();
+        const du=i.ip&&dupIps().get(i.ip);if(du) toast('⚠ '+i.ip+' est déjà configurée sur : '+du.filter(x=>x!==d.name+':'+i.name).join(', '),'err');}
+      else if(f==='prefix') i.prefix=clamp(parseInt(v,10)||0,0,32);
+      else if(f==='vlan') i.vlan=parseInt(v,10)||1;
+      else if(f==='tag') i.tag=clamp(parseInt(v,10)||1,1,4094);
+      else if(f==='relay'){if(v&&!validIp(v)){toast('Adresse IP invalide','err');renderInspector();renderCfg();return;}i.relay=v.trim();}
+      else if(f==='mac'){const m=String(v).trim().toLowerCase();if(!/^([0-9a-f]{2}:){5}[0-9a-f]{2}$/.test(m)){toast('MAC invalide (format 02:00:5e:12:34:56)','err');renderInspector();return;}
+        if(S.devices.some(x=>x.ifaces.some(y=>y!==i&&lc(y.mac)===m))){toast('Cette adresse MAC est déjà utilisée par un autre port','err');renderInspector();return;}i.mac=m;}
+      else if(f==='dhcp'){i.dhcp=(v==='dhcp');if(i.dhcp) dhcpUnbind(d,i);else dropClientLease(d,i);}
+      else i[f]=v;
+      break;}
+    case 'dev':{
+      const d=dev(p[1]);if(!d) return;
+      if(p[2]==='gw'&&v&&!validIp(v)){toast('Adresse IP invalide','err');renderInspector();return;}
+      if(p[2]==='name'){const nm=String(v).trim();if(!nm||S.devices.some(x=>x!==d&&x.name===nm)){toast('Nom vide ou déjà utilisé par un autre équipement','err');renderInspector();return;}d.name=nm;break;}
+      d[p[2]]=v;break;}
+    case 'alias':{
+      const d=dev(p[1]),a=d&&d.aliases[+p[2]];if(!a) return;
+      if(p[3]==='ip'&&!validIp(v)){toast('Adresse IP invalide','err');renderInspector();return;}
+      a[p[3]]=v;break;}
+    case 'fw':fw.fw[p[1]]=p[1]==='timeout'?clamp(parseInt(v,10)||5,1,600):v;break;
+    case 'sig':fw.fw.ips.sigs[p[1]]=v;break;
+    case 'vlan':{const x=S.vlans.find(q=>q.id===+p[1]);if(x) x.name=v;break;}
+    case 'app':S.activeFw=v;break;
+    case 'dpool':{
+      const d=dev(p[1]),pl=d&&d.dhcp&&d.dhcp.pools.find(x=>x.id===p[2]);if(!pl) return;const f=p[3];
+      const bad=m=>{toast(m,'err');renderInspector();renderCfg();};
+      if(['start','end','gw'].includes(f)&&v&&!validIp(v)) return bad('Adresse IP invalide');
+      if((f==='dns'||f==='excl')&&v&&!String(v).split(',').every(x=>validIp(x.trim()))) return bad('Adresse(s) IP invalide(s) – séparez-les par des virgules');
+      if(f==='prefix') pl.prefix=clamp(parseInt(v,10)||24,1,32);
+      else if(f==='lease') pl.lease=clamp(parseInt(v,10)||600,10,604800);
+      else if(f==='en') pl.en=v;
+      else pl[f]=String(v).trim();
+      break;}
+    case 'dres':{
+      const d=dev(p[1]),r=d&&d.dhcp&&d.dhcp.reservations.find(x=>x.id===p[2]);if(!r) return;
+      if(p[3]==='mac'&&v&&d.dhcp.reservations.some(x=>x!==r&&lc(x.mac)===lc(v))){toast('Cette MAC a déjà une réservation','err');renderInspector();renderCfg();return;}
+      if(p[3]==='ip'&&v&&!validIp(v)){toast('Adresse IP invalide','err');renderInspector();renderCfg();return;}
+      if(p[3]==='mac'){const m=String(v).trim().toLowerCase();if(m&&!/^([0-9a-f]{2}:){5}[0-9a-f]{2}$/.test(m)){toast('MAC invalide (format 02:00:5e:12:34:56)','err');renderInspector();renderCfg();return;}r.mac=m;}
+      else r[p[3]]=String(v).trim();
+      break;}
+    case 'gen':{
+      if(p[1]==='dstSel'){if(v) ui.gen.dst=v;renderGen();return;}
+      ui.gen[p[1]]=v;
+      if(p[1]==='dev'){ui.gen.srcIp='';}
+      if(p[1]==='proto'){ui.gen.flags='SYN';}
+      if(p[1]==='dev'||p[1]==='proto') renderGen();          // les autres champs ne redessinent pas (le focus clavier est conservé)
+      else if(p[1]==='dst'){const sl=$('[data-b="gen.dstSel"]');if(sl){const inl=[...sl.options].some(o=>o.value&&o.value===ui.gen.dst);sl.value=inl?ui.gen.dst:'';sl.options[0].textContent=inl?'— autre adresse (saisie libre) —':'— choisir un équipement dans la liste —';}}
+      return;}
+  }
+  commit();
+}
+
+const ACTIONS={
+  loadLab:()=>loadLab($('#labSel').value),
+  toggleStep:()=>{sim.step=!sim.step;$('#stepTgl').classList.toggle('on',sim.step);if(!sim.step&&sim.waiting) sim.waiting();toast(sim.step?'Mode pas-à-pas : cliquez sur « Étape suivante » (ou Espace)':'Mode automatique');},
+  stop:()=>{if(!sim.busy) return;sim.abort=true;sim.q.length=0;if(sim.waiting) sim.waiting();},
+  next:()=>{if(sim.waiting) sim.waiting();},
+  help:helpDlg,challenges:challengesDlg,closeModal,undo:()=>undo(),redo:()=>redoA(),matrix:matrixDlg,mxRun:runMatrix,
+  export:()=>{const b=new Blob([JSON.stringify(S,(k,v)=>k==='conn'?[]:v,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='netsim-topologie.json';a.click();},
+  import:()=>$('#fileIn').click(),
+  add:t=>addDevice(t.dataset.t),
+  linkMode:()=>{ui.linkMode=!ui.linkMode;ui.linkFirst=null;renderAll();},
+  vlans:vlanDlg,
+  delSel:()=>{if(!ui.sel){toast('Sélectionnez un équipement ou un câble','err');return;}if(ui.sel.kind==='link') delLink(ui.sel.id);else delDevice(ui.sel.id);commit();},
+  delDev:t=>{delDevice(t.dataset.id);commit();},
+  delLink:t=>{delLink(t.dataset.id);commit();},
+  tab:t=>{ui.tab=t.dataset.k;renderCfg();},
+  tglStateful:()=>{const f=curFw();if(!f) return;f.fw.stateful=!f.fw.stateful;f.fw.conn=[];syslog('info',f.name,`Mode changé : ${f.fw.stateful?'STATEFUL':'STATELESS'} (table d'états vidée)`);toast(f.fw.stateful?'Stateful : le retour est autorisé automatiquement':'Stateless : chaque paquet est jugé seul');commit();},
+  tglIps:()=>{const f=curFw();if(!f) return;f.fw.ips.enabled=!f.fw.ips.enabled;syslog('info',f.name,`IPS ${f.fw.ips.enabled?'activé':'désactivé'}`);commit();},
+  tglTls:()=>{const f=curFw();if(!f) return;f.fw.ips.decrypt=!f.fw.ips.decrypt;commit();},
+  aclAdd:()=>{const f=curFw(),ix=f.fw.acl.findIndex(r=>r.locked);f.fw.acl.splice(ix,0,aclRule({name:'Nouvelle règle',proto:'tcp',act:'ALLOW'}));commit();},
+  aclDel:t=>{const f=curFw();f.fw.acl=f.fw.acl.filter(r=>r.id!==t.dataset.id);commit();},
+  aclUp:t=>{const a=curFw().fw.acl,i=a.findIndex(r=>r.id===t.dataset.id);if(i>0){[a[i-1],a[i]]=[a[i],a[i-1]];commit();}},
+  aclDown:t=>{const a=curFw().fw.acl,i=a.findIndex(r=>r.id===t.dataset.id);if(i<a.length-2){[a[i+1],a[i]]=[a[i],a[i+1]];commit();}},
+  aclReset:()=>{curFw().fw.acl.forEach(r=>r.hits=0);commit();},
+  aclCli:()=>modal(`<h3 class="font-semibold mb-2">Vue CLI – ${esc(curFw().name)}</h3><pre class="text-[11px] bg-black/40 p-2 rounded overflow-auto" style="max-height:60vh">${esc(cliText(curFw()))}</pre><div class="flex justify-end mt-2"><button class="btn" data-do="closeModal">Fermer</button></div>`),
+  natAdd:()=>{curFw().fw.nat.push(natRule({name:'Nouvelle règle NAT'}));commit();},
+  natDel:t=>{const f=curFw();f.fw.nat=f.fw.nat.filter(r=>r.id!==t.dataset.id);commit();},
+  routeAdd:()=>{curFw().fw.routes.push({id:uid('rt'),en:true,dest:'0.0.0.0/0',via:''});commit();},
+  routeDel:t=>{const f=curFw();f.fw.routes=f.fw.routes.filter(r=>r.id!==t.dataset.id);commit();},
+  zoneAdd:()=>{const z=($('#newZone').value||'').trim().toUpperCase();if(!z||z==='ANY'||z==='FIREWALL') return toast('Nom de zone invalide','err');const f=curFw();if(!f.fw.zones.includes(z)) f.fw.zones.push(z);commit();},
+  zoneDel:t=>{const f=curFw(),z=t.dataset.z;if(f.ifaces.some(i=>i.zone===z)) return toast('Zone utilisée par une interface','err');f.fw.zones=f.fw.zones.filter(x=>x!==z);commit();},
+  addIf:t=>{addIface(dev(t.dataset.d));commit();},
+  addSub:t=>{
+    const d=dev(t.dataset.d),phys=d.ifaces.filter(i=>!i.parent);
+    askModal('Nouvelle sous-interface VLAN',[{k:'p',label:'Interface physique (le trunk)',type:'select',options:phys.map(i=>({v:i.id,t:i.name})),value:phys[0]&&phys[0].id},{k:'t',label:'VLAN (étiquette 802.1Q)',type:'number',value:10},{k:'z',label:'Zone de sécurité',type:'select',options:d.fw.zones,value:d.fw.zones[0]},{k:'ip',label:'Adresse IP de la passerelle',value:'10.10.10.1'},{k:'m',label:'Masque (/n)',type:'number',value:24}],v=>{
+      const par=ifc(d,v.p),tag=parseInt(v.t,10);if(!par||!(tag>=1&&tag<=4094)) {toast('VLAN invalide','err');return false;}
+      if(v.ip&&!validIp(v.ip)){toast('IP invalide','err');return false;}
+      d.ifaces.push(newIface(`${par.name}.${tag}`,{parent:par.id,tag,ip:v.ip,prefix:clamp(parseInt(v.m,10)||24,0,32),zone:v.z||'-'}));commit();});
+  },
+  delIf:t=>{const d=dev(t.dataset.d),i=ifc(d,t.dataset.i);S.links=S.links.filter(l=>!((l.a.dev===d.id&&l.a.iface===i.id)||(l.b.dev===d.id&&l.b.iface===i.id)));d.ifaces=d.ifaces.filter(x=>x.id!==i.id&&x.parent!==i.id);commit();},
+  ifUp:t=>{const i=ifc(dev(t.dataset.d),t.dataset.i);i.up=!i.up;commit();},
+  addAlias:t=>{dev(t.dataset.d).aliases.push({ip:'198.18.0.'+(1+Math.floor(Math.random()*200)),label:'Hôte distant',tcp:'80,443',udp:'',ping:true});commit();},
+  delAlias:t=>{dev(t.dataset.d).aliases.splice(+t.dataset.i,1);commit();},
+  vlanAdd:()=>{const id=parseInt($('#nvId').value,10),n=$('#nvName').value.trim()||'VLAN'+id;if(!(id>=2&&id<=4094)||S.vlans.some(v=>v.id===id)) return toast('ID de VLAN invalide ou déjà utilisé','err');S.vlans.push({id,name:n});S.vlans.sort((a,b)=>a.id-b.id);commit();vlanDlg();},
+  vlanDel:t=>{const id=+t.dataset.id;if(S.devices.some(d=>d.ifaces.some(i=>i.vlan===id&&d.type==='switch'&&i.mode==='access'))) return toast('VLAN utilisé par un port d\'accès','err');S.vlans=S.vlans.filter(v=>v.id!==id);commit();vlanDlg();},
+  send:sendFromForm,
+  sc:t=>scenario(t.dataset.k),
+  port:t=>{ui.gen.dport=t.dataset.p;renderGen();},
+  clearConn:()=>{const f=curFw();if(f){f.fw.conn=[];renderState();}},
+  clearExplain,clearLogs:()=>{$('#syslog').innerHTML='';LOGS.length=0;Object.assign(stats,{sent:0,ok:0,blocked:0,ips:0});renderStats();},
+  dlLogs:()=>{const b=new Blob([LOGS.join('\n')],{type:'text/plain'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='syslog-netsim.log';a.click();},
+  chLoad:t=>{const c=CHALLENGES.find(x=>x.id===t.dataset.id);$('#labSel').value=c.lab;loadLab(c.lab);closeModal();explainStatic('info','Défi : '+esc(c.title),esc(c.goal)+'<br><i>Ouvrez « 🏆 Défis » puis « Vérifier » quand vous pensez avoir réussi.</i>');},
+  chRun:t=>runChallenge(t.dataset.id),
+  dhcpGo:t=>enqueue({kind:'dhcp',devId:t.dataset.d,ifId:t.dataset.i,mode:t.dataset.m}),
+  dhcpTgl:t=>{const d=dev(t.dataset.d);d.dhcp.enabled=!d.dhcp.enabled;syslog('info',d.name,`Serveur DHCP ${d.dhcp.enabled?'activé':'désactivé'}`);commit();},
+  dhcpPoolAdd:t=>{
+    const d=dev(t.dataset.d),i=d.ifaces.find(x=>validIp(x.ip)&&!x.dhcp),a=i?i.ip.split('.'):['192','168','1','1'],
+      n=i?i.prefix:24,base=a.slice(0,3).join('.');
+    d.dhcp.pools.push(dhcpPool({name:'Pool '+(d.dhcp.pools.length+1),start:base+'.100',end:base+'.150',prefix:n,gw:(d.type==='firewall'?(i?i.ip:''):d.gw)||'',dns:'8.8.8.8'}));commit();},
+  dhcpPoolDel:t=>{const d=dev(t.dataset.d);d.dhcp.pools=d.dhcp.pools.filter(p=>p.id!==t.dataset.id);commit();},
+  dhcpResAdd:t=>{
+    const d=dev(t.dataset.d),c=[];S.devices.forEach(x=>x.ifaces.forEach(i=>{if(i.dhcp&&!d.dhcp.reservations.some(r=>lc(r.mac)===lc(i.mac))) c.push({x,i});}));
+    d.dhcp.reservations.push({id:uid('rs'),mac:c[0]?c[0].i.mac:'',ip:'',name:c[0]?c[0].x.name:''});commit();},
+  dhcpResDel:t=>{const d=dev(t.dataset.d);d.dhcp.reservations=d.dhcp.reservations.filter(r=>r.id!==t.dataset.id);commit();},
+  dhcpRevoke:t=>{const d=dev(t.dataset.d);d.dhcp.leases=d.dhcp.leases.filter(l=>l.mac!==t.dataset.m);syslog('info',d.name,`DHCP bail révoqué (${t.dataset.m})`);commit();},
+  dhcpClear:t=>{const d=dev(t.dataset.d);d.dhcp.leases=[];commit();}
+};
+/* Matrice d'accessibilité : teste toutes les paires source → destination pour un service donné */
+function matrixDlg(){
+  const sv=[{v:'icmp:0',t:'Ping (ICMP)'},{v:'tcp:80',t:'HTTP (TCP 80)'},{v:'tcp:443',t:'HTTPS (TCP 443)'},{v:'tcp:22',t:'SSH (TCP 22)'},{v:'tcp:3389',t:'RDP (TCP 3389)'},{v:'udp:53',t:'DNS (UDP 53)'}];
+  modal(`<div class="flex justify-between items-center mb-2"><h3 class="font-semibold text-base">📊 Matrice d'accessibilité</h3><button class="btn" data-do="closeModal">Fermer</button></div>
+  <div class="flex gap-2 items-center mb-2 flex-wrap"><select id="mxSvc" class="in" style="width:auto">${opts(sv,'tcp:443')}</select><button class="btn pri" data-do="mxRun">▶ Calculer</button><span class="text-[11px] text-slate-400">Teste chaque source → destination, sans animation ni modification des sessions.</span></div>
+  <div id="mxOut" class="overflow-auto text-xs"></div>
+  <div class="text-[11px] text-slate-400 mt-2">✅ aller-retour OK · ◐ livré sans réponse · ✖ port fermé (RST) · ⛔ bloqué (survolez pour la raison)</div>`);
+}
+async function runMatrix(){
+  const [proto,port]=$('#mxSvc').value.split(':'),out=$('#mxOut');
+  if(sim.busy){out.textContent='Simulation en cours…';return;}
+  const hosts=S.devices.filter(d=>['pc','server','cloud'].includes(d.type)),dsts=[];
+  hosts.forEach(d=>{const ips=hostIps(d);if(d.type==='cloud') ips.forEach(i=>dsts.push({d,ip:i.ip,n:d.name+(i.label?' · '+i.label:'')}));else if(ips[0]) dsts.push({d,ip:ips[0].ip,n:d.name});});
+  out.textContent='⏳ Calcul…';
+  let h='<table class="tbl"><thead><tr><th>Source ↓ · Destination →</th>'+dsts.map(x=>`<th>${esc(x.n)}<br><span class="text-slate-500 font-mono">${esc(x.ip)}</span></th>`).join('')+'</tr></thead><tbody>';
+  for(const s of hosts){
+    const sIps=hostIps(s);
+    h+=`<tr class="border-t border-slate-800"><td class="font-semibold">${esc(s.name)}</td>`;
+    for(const t of dsts){
+      if(t.d===s){h+='<td class="text-center text-slate-600">—</td>';continue;}
+      let c='?',why='';
+      try{
+        const r=await probe({from:s.name,srcIp:s.type==='cloud'&&sIps[0]?sIps[0].ip:undefined,dst:t.ip,proto,dport:Number(port)});
+        why=r.reason||'';c=!r.delivered?'⛔':r.refused?'✖':r.replied?'✅':'◐';
+      }catch(e){why=e.message;}
+      h+=`<td class="text-center text-base" title="${esc(why)}">${c}</td>`;
+    }
+    h+='</tr>';
+  }
+  out.innerHTML=h+'</tbody></table>';
+}
+function helpDlg(){
+  modal(`<div class="flex justify-between items-center mb-2"><h3 class="font-semibold text-base">❓ Guide rapide</h3><button class="btn" data-do="closeModal">Fermer</button></div>
+  <div class="text-xs text-slate-300 space-y-2 leading-relaxed">
+  <p><b>1. Construire</b> – Ajoutez PC, serveurs, switches, pare-feu, nuage Internet. Glissez pour déplacer, <b>🔌 Câbler</b> pour relier (choix des ports). Cliquez sur un équipement pour régler IP, masque, passerelle, ports ouverts, VLAN, mode access/trunk, zones, sous-interfaces.</p>
+  <p><b>2. Configurer le pare-feu</b> – Panneau du haut : <b>ACL</b> (première règle qui correspond gagne, règle implicite finale), <b>NAT</b> (SNAT/masquerade, DNAT), <b>Routage</b>, <b>IPS</b>, <b>Zones</b>. Bascule <b>Stateless / Stateful</b> et <b>IPS</b>.</p>
+  <p><b>3. Tester</b> – À gauche : scénarios rapides ou paquet personnalisé (source, destination, protocole, port, flags, contenu). Le paquet traverse câbles et switches, puis le pare-feu : mur vert = accepté, rouge = bloqué, orange = alerte IPS, violet = NAT.</p>
+  <p><b>4. Comprendre</b> – Chaque événement est expliqué dans « Explication pas à pas ». Activez le <b>pas-à-pas</b> pour avancer à votre rythme. Le <b>Syslog</b> garde la trace (vert autorisé, rouge bloqué, orange IPS, violet NAT).</p>
+  <hr class="border-slate-700">
+  <p><b>Stateless</b> : chaque paquet est jugé seul. Le retour d'une connexion légitime est bloqué sans règle dédiée.<br><b>Stateful</b> : le pare-feu mémorise les connexions sortantes autorisées (State Table, expiration paramétrable, 5 s par défaut) et laisse passer la réponse.<br><b>IPS</b> : lit le contenu des paquets déjà autorisés. Attention au trafic chiffré (TLS) si le déchiffrement est désactivé.<br><b>VLAN</b> : isolation L2 ; un trunk transporte plusieurs VLAN étiquetés 802.1Q ; une sous-interface du pare-feu fait le routage inter-VLAN.</p>
+  <p><b>DHCP</b> – Un <b>serveur</b> (équipement Serveur ou pare-feu, onglet 📡 DHCP) distribue des adresses depuis des <b>pools</b> : plage, masque, passerelle, DNS, durée de bail, exclusions, <b>réservations par MAC</b>. Mettez l'interface d'un PC en « DHCP » (inspecteur) puis <b>Obtenir (DORA)</b> : Discover (broadcast) → Offer → Request → Acknowledge, animés et expliqués. Le broadcast s'arrête au routeur : il faut un serveur dans le même VLAN ou un <b>relais DHCP</b> (champ « relais » d'une interface du pare-feu). Les baux expirent (compte à rebours visible) et se renouvellent à mi-bail.</p>
+  <p><b>Sécurité DHCP</b> – Un client prend la première offre reçue : un <b>faux serveur DHCP</b> peut donc imposer sa passerelle. Le <b>DHCP snooping</b> d'un switch (inspecteur du switch) ne laisse passer les réponses DHCP que par les ports <b>fiables</b>. Une adresse IP configurée deux fois est signalée par ⚠ (sur l'équipement et dans l'inspecteur).</p>
+  <p><b>Défis</b> : exercices auto-corrigés. <b>Export/Import</b> : sauvegardez ou partagez une topologie (JSON). Tout est aussi enregistré automatiquement dans votre navigateur.</p>
+  <p class="text-slate-500">Les compteurs de session sont gelés pendant l'animation d'un paquet, pour que la réponse ne soit pas pénalisée par la lenteur pédagogique.</p></div>`);
+}
+
+function initEvents(){
+  document.addEventListener('click',e=>{
+    const t=e.target.closest('[data-do]');if(!t) return;
+    const f=ACTIONS[t.dataset.do];if(f){e.preventDefault();f(t,e);}
+  });
+  /* suivi du pointeur : voir « Anti-perte de clic » */
+  document.addEventListener('pointerdown',()=>{ptrDown=true;},true);
+  const up=()=>{ptrDown=false;if(holdRender){clearTimeout(holdT);holdT=setTimeout(flushRender,80);}};
+  document.addEventListener('pointermove',e=>{if(ptrDown&&!e.buttons) ptrDown=false;},true);
+  document.addEventListener('pointerup',up,true);document.addEventListener('pointercancel',up,true);
+  document.addEventListener('change',e=>{
+    const t=e.target.closest('[data-b]');if(!t) return;
+    holdRender=true;clearTimeout(holdT);holdT=setTimeout(flushRender,ptrDown?2500:0);   // clavier : redessin après le changement de focus
+    onBind(t);
+  });
+  document.addEventListener('keydown',e=>{
+    const tag=(e.target.tagName||'').toLowerCase(),typing=['input','select','textarea'].includes(tag);
+    if(e.key==='Escape'){ui.linkMode=false;ui.linkFirst=null;closeModal();renderAll();}
+    if((e.ctrlKey||e.metaKey)&&!typing&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?redoA():undo();return;}
+    if((e.ctrlKey||e.metaKey)&&!typing&&e.key.toLowerCase()==='y'){e.preventDefault();redoA();return;}
+    if(typing) return;
+    if(e.key===' '&&sim.waiting){e.preventDefault();sim.waiting();}
+    if(e.key==='Delete'&&ui.sel){ACTIONS.delSel();}
+  });
+  $('#speed').addEventListener('input',e=>{sim.speed=parseFloat(e.target.value)||1;});
+  $('#fileIn').addEventListener('change',e=>{
+    const f=e.target.files[0];if(!f) return;const r=new FileReader();
+    r.onload=()=>{try{const o=JSON.parse(r.result);if(!Array.isArray(o.devices)||!Array.isArray(o.links)) throw new Error('format');S=Object.assign({devices:[],links:[],vlans:[],activeFw:null},o);normalize();ui.sel=null;commit();toast('Topologie importée','ok');}catch(err){toast('Fichier JSON invalide','err');}};
+    r.readAsText(f);e.target.value='';
+  });
+  /* Topologie : glisser, sélectionner, câbler */
+  const svg=$('#topo');let drag=null;
+  const pt=e=>{const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse());};
+  svg.addEventListener('pointerdown',e=>{
+    const g=e.target.closest('.dev'),lk=e.target.closest('.lnk');
+    if(g){
+      const d=dev(g.dataset.dev);if(!d) return;
+      if(ui.linkMode){onLinkClick(d);return;}
+      const p=pt(e);drag={d,ox:p.x-d.x,oy:p.y-d.y,moved:false};
+      svg.setPointerCapture(e.pointerId);selectItem({kind:'dev',id:d.id});
+      if(d.type==='firewall'&&S.activeFw!==d.id){S.activeFw=d.id;renderCfg();renderState();renderTopo();}
+    }else if(lk) selectItem({kind:'link',id:lk.dataset.link});
+    else if(!ui.linkMode) selectItem(null);
+  });
+  svg.addEventListener('pointermove',e=>{
+    if(!drag) return;const p=pt(e);
+    drag.d.x=clamp(p.x-drag.ox,50,1150);drag.d.y=clamp(p.y-drag.oy,50,640);drag.moved=true;updatePositions();
+  });
+  const end=()=>{if(drag&&drag.moved){save();pushHist();}drag=null;};
+  svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);
+}
+
+/* --- Démarrage --- */
+function init(){
+  let ok=false;
+  try{const raw=localStorage.getItem(KEY);if(raw){const o=JSON.parse(raw);if(o&&Array.isArray(o.devices)&&o.devices.length){S=Object.assign({devices:[],links:[],vlans:[],activeFw:null},o);ok=true;}}}catch(e){}
+  if(!ok) lab1();
+  normalize();pushHist();initEvents();renderAll();renderStats();
+  explainStatic('info','Bienvenue dans NetSim Firewall Lab','Cliquez sur un <b>scénario rapide</b> à gauche (par exemple « Un employé visite un site web ») pour voir un paquet traverser le réseau et le pare-feu décider. Chaque étape sera expliquée ici.<br>Essayez ensuite : passer en <b>Stateless</b>, activer l\'<b>IPS</b>, charger le <b>Lab 2</b> avec ses VLAN, ou relever un <b>défi</b> 🏆.');
+}
+document.addEventListener('DOMContentLoaded',init);
+</script>
+</body>
+</html>

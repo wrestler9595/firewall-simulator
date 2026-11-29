@@ -1,0 +1,6 @@
+{
+  "name": "NetSim Firewall Lab",
+  "description": "Simulateur réseau, pare-feu, VLAN, DHCP et VPN pédagogique interactif",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

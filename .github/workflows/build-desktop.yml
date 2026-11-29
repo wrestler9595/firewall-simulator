@@ -1,0 +1,53 @@
+name: Build Desktop Executables
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - os: windows-latest
+            script: dist:win
+            artifact: netsim-windows-exe
+          - os: macos-latest
+            script: dist:mac
+            artifact: netsim-macos-dmg
+          - os: ubuntu-latest
+            script: dist:linux
+            artifact: netsim-linux-appimage
+
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: |
+          npm install
+          npm install -D electron electron-builder
+
+      - name: Build desktop package
+        run: npm run ${{ matrix.script }}
+
+      - name: Upload built executables
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: |
+            release/*.exe
+            release/*.dmg
+            release/*.AppImage
+            release/*.deb
+          if-no-files-found: warn
